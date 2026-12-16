@@ -72,7 +72,10 @@ def load_bert_model(args, num_classes=None):
     # tambahan
     elif args.model_type == "BertTaggerMultiClass":
         config = build_cross_encoder_config(args, num_classes)
-        encoder = AutoModel.from_pretrained(args.model_id)
+        encoder = AutoModel.from_pretrained(
+            args.model_id,
+            attn_implementation="eager"
+        )
         model = BertTaggerMultiClass(
             encoder=encoder,
             config=config
@@ -344,20 +347,27 @@ class BertTaggerMultiClass(torch.nn.Module):
 
     # tambahan
     def encode(self, input_ids, attention_mask, token_type_ids=None):
-
         encoder_inputs = {
             "input_ids": input_ids,
             "attention_mask": attention_mask
         }
-
-        # BERT menggunakan token_type_ids.
-        # RoBERTa/BERTweet tidak membutuhkannya.
         if getattr(self.bert.config, "type_vocab_size", 1) > 1:
             if token_type_ids is not None:
                 encoder_inputs["token_type_ids"] = token_type_ids
+        if input_ids.size(1) > self.bert.config.max_position_embeddings:
+            raise ValueError(
+                f"Input length {input_ids.size(1)} exceeds "
+                f"max_position_embeddings "
+                f"{self.bert.config.max_position_embeddings}"
+            )
+        print(
+            "ENCODER INPUT:",
+            "shape =", tuple(input_ids.shape),
+            "max_position_embeddings =",
+            self.bert.config.max_position_embeddings
+        )
 
         outputs = self.bert(**encoder_inputs)
-
         return outputs.last_hidden_state
     # --------------------------------------------------------------------------------------
 
