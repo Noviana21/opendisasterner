@@ -1,0 +1,11 @@
+python3 -m openbioner.test \
+    --split test \
+    --mode tagger_multiclass_filtered_classes \
+    --model transformer \
+    --dataset AnatEM \
+    --output_dir ./ \
+    --entity_descriptions_mode annotation_guidelines \
+    --model_type BertTaggerMultiClass \
+    --checkpoint base_pubmed_filtered_4_2_best \
+    --input_path /unibo/juicener/Dataset/AnatEM \
+    --entity_description_path /unibo/juicener/out/descriptions

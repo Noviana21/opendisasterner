@@ -1,0 +1,11 @@
+python3 -u -m openbioner.train \
+    --input_path /unibo/juicener/Dataset/JNLPBA \
+    --lr 2e-5 \
+    --batch 8 \
+    --mask_probability 0.5 \
+    --entity_description_path /unibo/juicener/out/descriptions \
+    --checkpoint openbioner_JNLPBA \
+    --mode tagger_multiclass_filtered_classes \
+    --dataset JNLPBA \
+    --epochs 8 \
+    --setting supervised 
