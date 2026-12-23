@@ -438,7 +438,7 @@ if __name__ == '__main__':
         train(
             len(broadscan_groups) + epoch,
             refine_dataloader,
-            refine_processor
+            refine_processor 
         )
         checkpoint_path = os.path.join(
             args.output_dir,
