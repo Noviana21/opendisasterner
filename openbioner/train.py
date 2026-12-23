@@ -357,6 +357,17 @@ if __name__ == '__main__':
     print("Entity types:", entity_types)
     print("BroadScan groups:", broadscan_groups)
 
+    # RESUME FROM COMPLETED BROADSCAN
+    resume_checkpoint = os.path.join(
+        args.output_dir,
+        "broadscan_group_5"
+    )
+
+    args.checkpoint = "broadscan_group_5"
+
+    print("\n========== RESUMING FROM BROADSCAN GROUP 5 ==========")
+    print("Loading checkpoint:", resume_checkpoint)
+
     net = load_bert_model(args, len(entity_labels))
     optimizer = optim.Adam(net.parameters(), lr=args.lr)
 
@@ -431,7 +442,7 @@ if __name__ == '__main__':
         )
         checkpoint_path = os.path.join(
             args.output_dir,
-            args.checkpoint
+            "final"
         )
         save(net, checkpoint_path, refine_dataset.tokenizer)
         print("Refine checkpoint saved:", checkpoint_path)
