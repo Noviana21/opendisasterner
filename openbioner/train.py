@@ -233,6 +233,15 @@ if __name__ == '__main__':
     parser.add_argument('-o', '--output_dir', type=str, default='./',
                         help='Output folder where the model, and output files will be pickled')
     parser.add_argument('-c', '--checkpoint', type=str, default="100", help='Checkpoint model')
+
+    # tambahan
+    parser.add_argument(
+        '--resume_from',
+        type=str,
+        default=None,
+        help='Resume from a BroadScan checkpoint, e.g. broadscan_group_3'
+    )
+    # --------------------------------------------------------------------------------------------------
     parser.add_argument('--val_steps', type=int, default=1,
                         help='validation steps')
 
@@ -352,31 +361,73 @@ if __name__ == '__main__':
         entity_types[i:i + 2]
         for i in range(0, len(entity_types), 2)
     ]
-
+    
+        
     print("\n========== BROADSCAN CONFIGURATION ==========")
     print("Entity types:", entity_types)
     print("BroadScan groups:", broadscan_groups)
 
-    # RESUME FROM COMPLETED BROADSCAN
-    resume_checkpoint = os.path.join(
-        args.output_dir,
-        "broadscan_group_5"
-    )
+    # LOAD MODEL
+    if args.resume_from:
+        resume_checkpoint = os.path.join(
+            args.output_dir,
+            args.resume_from
+        )
 
-    args.checkpoint = "broadscan_group_5"
+        checkpoint_file = os.path.join(
+            resume_checkpoint,
+            "pytorch_model.bin"
+        )
 
-    print("\n========== RESUMING FROM BROADSCAN GROUP 5 ==========")
-    print("Loading checkpoint:", resume_checkpoint)
+        if not os.path.isfile(checkpoint_file):
+            raise FileNotFoundError(
+                f"Checkpoint tidak ditemukan: {checkpoint_file}"
+            )
 
-    net = load_bert_model(args, len(entity_labels))
+        args.checkpoint = args.resume_from
+
+        print(f"\n========== RESUMING FROM {args.resume_from} ==========")
+        print("Loading checkpoint:", checkpoint_file)
+
+        if not args.resume_from.startswith("broadscan_group_"):
+            raise ValueError(
+                "Format checkpoint harus broadscan_group_N"
+            )
+
+        try:
+            completed_group = int(args.resume_from.split("_")[-1])
+        except ValueError:
+            raise ValueError("Nomor BroadScan checkpoint tidak valid.")
+
+        if not 1 <= completed_group <= len(broadscan_groups):
+            raise ValueError("Nomor BroadScan checkpoint di luar rentang.")
+
+        net = load_bert_model(args, len(entity_labels))
+
+    else:
+        print("\n========== STARTING BROADSCAN FROM BASE MODEL ==========")
+
+        args.checkpoint = "base_model"
+        net = load_bert_model(args, len(entity_labels))
+
+        completed_group = 0
+
     optimizer = optim.Adam(net.parameters(), lr=args.lr)
 
-    #BROADSCAN
-    print("\n========== BROADSCAN ==========")
+
+    # BROADSCAN
     for group_idx, active_labels in enumerate(broadscan_groups):
-        print(f"\n--- BroadScan Group {group_idx + 1}/{len(broadscan_groups)} ---")
+        # Lewati group yang sudah selesai
+        if group_idx < completed_group:
+            print(f"Skipping BroadScan Group {group_idx + 1}")
+            continue
+        print(
+            f"\n--- BroadScan Group {group_idx + 1}/{len(broadscan_groups)} ---"
+        )
         print("Active entity types:", active_labels)
+
         args.mask_probability = args.broadscan_mask_probability
+
         stage_dataset = EntityRecognitionMultiClassDataset(
             args=args,
             split='train',
@@ -387,6 +438,7 @@ if __name__ == '__main__':
             active_entity_labels=active_labels
         )
         print("BroadScan dataset size:", len(stage_dataset))
+
         stage_sampler = RandomSampler(stage_dataset)
         stage_processor = BatchProcessor(
             args=args,
@@ -399,17 +451,22 @@ if __name__ == '__main__':
             batch_size=args.batch,
             collate_fn=stage_processor.collator
         )
+
         train(group_idx, stage_dataloader, stage_processor)
         checkpoint_path = os.path.join(
             args.output_dir,
             f"broadscan_group_{group_idx + 1}"
         )
+
         save(net, checkpoint_path, stage_dataset.tokenizer)
         print("BroadScan checkpoint saved:", checkpoint_path)
 
+
     # REFINE
-    print("\n==========  REFINE ==========")
+    print("\n========== REFINE ==========")
+
     args.mask_probability = args.refine_mask_probability
+
     refine_dataset = EntityRecognitionMultiClassDataset(
         args=args,
         split='train',
@@ -419,36 +476,46 @@ if __name__ == '__main__':
         remove_negatives=False,
         active_entity_labels=entity_types
     )
+
     print("Refine dataset size:", len(refine_dataset))
+
     refine_sampler = RandomSampler(refine_dataset)
+
     refine_processor = BatchProcessor(
         args=args,
         model=net,
         dataset=refine_dataset
     )
+
     refine_dataloader = DataLoader(
         refine_dataset,
         sampler=refine_sampler,
         batch_size=args.batch,
         collate_fn=refine_processor.collator
     )
+
     refine_epochs = 2
+
     for epoch in range(refine_epochs):
         print(f"\n--- Refine Epoch {epoch + 1}/{refine_epochs} ---")
+
         train(
             len(broadscan_groups) + epoch,
             refine_dataloader,
-            refine_processor 
+            refine_processor
         )
+
         checkpoint_path = os.path.join(
             args.output_dir,
             "final"
         )
+
         save(net, checkpoint_path, refine_dataset.tokenizer)
+
         print("Refine checkpoint saved:", checkpoint_path)
 
     print("\n========== TRAINING COMPLETED ==========")
-    print("Final model:", os.path.join(args.output_dir, args.checkpoint))
+    print("Final model:", os.path.join(args.output_dir, "final"))
     # -------------------------------------------------------------------------------------------------------------------------
     
     # ini di-comment, mengikuti entity labels
