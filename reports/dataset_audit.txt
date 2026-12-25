@@ -1,0 +1,1082 @@
+CRISISBERT DATASET AUDIT
+Project directory: D:\SKRIPSI\opendisasterner
+Report output: D:\SKRIPSI\opendisasterner\reports\dataset_audit.txt
+
+======================================================================
+1. C6 - CRISISLEXT6
+======================================================================
+
+Folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT6
+CSV files found: 6
+
+  File: 2012_Sandy_Hurricane\2012_Sandy_Hurricane-ontopic_offtopic.csv
+  Rows: 10008
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( label):
+    on-topic: 6138
+    off-topic: 3870
+
+  File: 2013_Alberta_Floods\2013_Alberta_Floods-ontopic_offtopic.csv
+  Rows: 10031
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 2
+  Distribution ( label):
+    on-topic: 5189
+    off-topic: 4842
+
+  File: 2013_Boston_Bombings\2013_Boston_Bombings-ontopic_offtopic.csv
+  Rows: 10012
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( label):
+    on-topic: 5648
+    off-topic: 4364
+
+  File: 2013_Oklahoma_Tornado\2013_Oklahoma_Tornado-ontopic_offtopic.csv
+  Rows: 9992
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( label):
+    off-topic: 5165
+    on-topic: 4827
+
+  File: 2013_Queensland_Floods\2013_Queensland_Floods-ontopic_offtopic.csv
+  Rows: 10033
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 2
+  Distribution ( label):
+    on-topic: 5414
+    off-topic: 4619
+
+  File: 2013_West_Texas_Explosion\2013_West_Texas_Explosion-ontopic_offtopic.csv
+  Rows: 10006
+  Columns: ['tweet id', ' tweet', ' label']
+  Text column:  tweet
+  ID column: tweet id
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( label):
+    on-topic: 5246
+    off-topic: 4760
+
+TOTAL ROWS IN CSV FILES: 60082
+
+======================================================================
+2. C8 - PHEME
+======================================================================
+English event folders: 8
+
+Event: charliehebdo
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: ebola-essien
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: ferguson
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: germanwings-crash
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: ottawashooting
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: prince-toronto
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: putinmissing
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+Event: sydneysiege
+  Source tweet JSON files: 0
+  Reaction JSON files: 0
+  Source tweets with text: 0
+  Replies with text: 0
+  Unique source IDs: 0
+  Unique reply IDs: 0
+  Unique IDs combined: 0
+  Empty text records: 0
+  Unreadable JSON files: 0
+
+--- PHEME TOTALS ---
+Total source JSON files: 0
+Total reply JSON files: 0
+Total source tweets with text: 0
+Total replies with text: 0
+Total unique IDs per-event combined: 0
+Unique IDs across all English events: 0
+
+--- PHEME ENGLISH ANNOTATIONS ---
+Total annotation records: 4560
+Unreadable annotation lines: 0
+  charliehebdo: 1076
+  ebola-essien: 34
+  ferguson: 1088
+  germanwings-crash: 286
+  ottawashooting: 782
+  prince-toronto: 103
+  putinmissing: 67
+  sydneysiege: 1124
+
+======================================================================
+3. C26 - CRISISLEXT26
+======================================================================
+
+Folder: D:\SKRIPSI\GWE\Disaster-NER-LLM\data\CrisisLexT26
+CSV files found: 52
+
+  File: 2012_Colorado_wildfires\2012_Colorado_wildfires-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 426
+    Not labeled: 247
+    Sympathy and support: 172
+    Affected individuals: 151
+    Donations and volunteering: 78
+    Infrastructure and utilities: 71
+    Caution and advice: 45
+    Not applicable: 10
+
+  File: 2012_Costa_Rica_earthquake\2012_Costa_Rica_earthquake-tweets_labeled.csv
+  Rows: 1412
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Not labeled: 500
+    Other Useful Information: 398
+    Caution and advice: 291
+    Sympathy and support: 77
+    Infrastructure and utilities: 51
+    Not applicable: 46
+    Affected individuals: 44
+    Donations and volunteering: 5
+
+  File: 2012_Guatemala_earthquake\2012_Guatemala_earthquake-tweets_labeled.csv
+  Rows: 1050
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 373
+    Affected individuals: 256
+    Sympathy and support: 125
+    Not labeled: 110
+    Caution and advice: 71
+    Infrastructure and utilities: 44
+    Donations and volunteering: 36
+    Not applicable: 35
+
+  File: 2012_Italy_earthquakes\2012_Italy_earthquakes-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 320
+    Sympathy and support: 166
+    Caution and advice: 152
+    Affected individuals: 117
+    Donations and volunteering: 108
+    Not labeled: 60
+    Infrastructure and utilities: 49
+    Not applicable: 28
+
+  File: 2012_Philipinnes_floods\2012_Philipinnes_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 332
+    Affected individuals: 193
+    Sympathy and support: 108
+    Caution and advice: 105
+    Not labeled: 94
+    Infrastructure and utilities: 73
+    Other Useful Information: 63
+    Not applicable: 32
+
+  File: 2012_Typhoon_Pablo\2012_Typhoon_Pablo-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Caution and advice: 213
+    Sympathy and support: 209
+    Affected individuals: 148
+    Other Useful Information: 146
+    Donations and volunteering: 116
+    Not labeled: 93
+    Infrastructure and utilities: 39
+    Not applicable: 36
+
+  File: 2012_Venezuela_refinery\2012_Venezuela_refinery-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 395
+    Sympathy and support: 140
+    Infrastructure and utilities: 137
+    Affected individuals: 104
+    Donations and volunteering: 91
+    Not applicable: 67
+    Not labeled: 61
+    Caution and advice: 5
+
+  File: 2013_Alberta_floods\2013_Alberta_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 220
+    Infrastructure and utilities: 199
+    Other Useful Information: 173
+    Sympathy and support: 139
+    Caution and advice: 104
+    Affected individuals: 78
+    Not applicable: 70
+    Not labeled: 17
+
+  File: 2013_Australia_bushfire\2013_Australia_bushfire-tweets_labeled.csv
+  Rows: 1199
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 378
+    Not labeled: 250
+    Caution and advice: 202
+    Sympathy and support: 161
+    Affected individuals: 75
+    Infrastructure and utilities: 73
+    Donations and volunteering: 41
+    Not applicable: 19
+
+  File: 2013_Bohol_earthquake\2013_Bohol_earthquake-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 490
+    Other Useful Information: 160
+    Affected individuals: 147
+    Infrastructure and utilities: 69
+    Donations and volunteering: 42
+    Caution and advice: 35
+    Not labeled: 31
+    Not applicable: 26
+
+  File: 2013_Boston_bombings\2013_Boston_bombings-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 381
+    Sympathy and support: 370
+    Affected individuals: 107
+    Not labeled: 71
+    Donations and volunteering: 29
+    Caution and advice: 19
+    Not applicable: 16
+    Infrastructure and utilities: 7
+
+  File: 2013_Brazil_nightclub_fire\2013_Brazil_nightclub_fire-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 374
+    Affected individuals: 261
+    Other Useful Information: 248
+    Not labeled: 48
+    Donations and volunteering: 31
+    Not applicable: 30
+    Infrastructure and utilities: 6
+    Caution and advice: 2
+
+  File: 2013_Colorado_floods\2013_Colorado_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 222
+    Affected individuals: 205
+    Infrastructure and utilities: 175
+    Donations and volunteering: 149
+    Sympathy and support: 77
+    Not labeled: 75
+    Caution and advice: 73
+    Not applicable: 24
+
+  File: 2013_Glasgow_helicopter_crash\2013_Glasgow_helicopter_crash-tweets_labeled.csv
+  Rows: 1100
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 249
+    Affected individuals: 248
+    Other Useful Information: 239
+    Not labeled: 180
+    Infrastructure and utilities: 75
+    Donations and volunteering: 69
+    Not applicable: 35
+    Caution and advice: 5
+
+  File: 2013_LA_airport_shootings\2013_LA_airport_shootings-tweets_labeled.csv
+  Rows: 1032
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Affected individuals: 423
+    Other Useful Information: 262
+    Sympathy and support: 137
+    Not labeled: 119
+    Infrastructure and utilities: 57
+    Caution and advice: 17
+    Not applicable: 17
+
+  File: 2013_Lac_Megantic_train_crash\2013_Lac_Megantic_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 460
+    Affected individuals: 161
+    Not labeled: 109
+    Sympathy and support: 99
+    Donations and volunteering: 80
+    Infrastructure and utilities: 66
+    Not applicable: 18
+    Caution and advice: 7
+
+  File: 2013_Manila_floods\2013_Manila_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Caution and advice: 247
+    Donations and volunteering: 240
+    Sympathy and support: 152
+    Not applicable: 113
+    Other Useful Information: 99
+    Not labeled: 79
+    Affected individuals: 38
+    Infrastructure and utilities: 32
+
+  File: 2013_NY_train_crash\2013_NY_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 456
+    Affected individuals: 386
+    Sympathy and support: 72
+    Infrastructure and utilities: 51
+    Caution and advice: 30
+    Donations and volunteering: 4
+    Not labeled: 1
+
+  File: 2013_Queensland_floods\2013_Queensland_floods-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Not labeled: 281
+    Other Useful Information: 279
+    Caution and advice: 219
+    Affected individuals: 128
+    Infrastructure and utilities: 121
+    Sympathy and support: 85
+    Donations and volunteering: 60
+    Not applicable: 27
+
+  File: 2013_Russia_meteor\2013_Russia_meteor-tweets_labeled.csv
+  Rows: 1442
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 557
+    Not labeled: 307
+    Affected individuals: 207
+    Not applicable: 186
+    Sympathy and support: 136
+    Infrastructure and utilities: 35
+    Caution and advice: 13
+    Donations and volunteering: 1
+
+  File: 2013_Sardinia_floods\2013_Sardinia_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 265
+    Other Useful Information: 196
+    Donations and volunteering: 148
+    Affected individuals: 123
+    Caution and advice: 123
+    Not labeled: 74
+    Infrastructure and utilities: 55
+    Not applicable: 16
+
+  File: 2013_Savar_building_collapse\2013_Savar_building_collapse-tweets_labeled.csv
+  Rows: 1250
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Affected individuals: 499
+    Not labeled: 339
+    Other Useful Information: 300
+    Not applicable: 37
+    Sympathy and support: 29
+    Infrastructure and utilities: 19
+    Donations and volunteering: 16
+    Caution and advice: 11
+
+  File: 2013_Singapore_haze\2013_Singapore_haze-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 340
+    Caution and advice: 216
+    Not applicable: 202
+    Affected individuals: 89
+    Not labeled: 67
+    Sympathy and support: 61
+    Infrastructure and utilities: 20
+    Donations and volunteering: 5
+
+  File: 2013_Spain_train_crash\2013_Spain_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 422
+    Affected individuals: 297
+    Sympathy and support: 209
+    Donations and volunteering: 51
+    Not labeled: 9
+    Caution and advice: 5
+    Not applicable: 4
+    Infrastructure and utilities: 3
+
+  File: 2013_Typhoon_Yolanda\2013_Typhoon_Yolanda-tweets_labeled.csv
+  Rows: 1048
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 410
+    Sympathy and support: 180
+    Other Useful Information: 123
+    Affected individuals: 109
+    Not labeled: 108
+    Caution and advice: 81
+    Infrastructure and utilities: 21
+    Not applicable: 16
+
+  File: 2013_West_Texas_explosion\2013_West_Texas_explosion-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 368
+    Other Useful Information: 211
+    Affected individuals: 196
+    Not labeled: 89
+    Infrastructure and utilities: 51
+    Donations and volunteering: 42
+    Not applicable: 28
+    Caution and advice: 15
+
+  File: CrisisLexT26\2012_Colorado_wildfires\2012_Colorado_wildfires-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 426
+    Not labeled: 247
+    Sympathy and support: 172
+    Affected individuals: 151
+    Donations and volunteering: 78
+    Infrastructure and utilities: 71
+    Caution and advice: 45
+    Not applicable: 10
+
+  File: CrisisLexT26\2012_Costa_Rica_earthquake\2012_Costa_Rica_earthquake-tweets_labeled.csv
+  Rows: 1412
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Not labeled: 500
+    Other Useful Information: 398
+    Caution and advice: 291
+    Sympathy and support: 77
+    Infrastructure and utilities: 51
+    Not applicable: 46
+    Affected individuals: 44
+    Donations and volunteering: 5
+
+  File: CrisisLexT26\2012_Guatemala_earthquake\2012_Guatemala_earthquake-tweets_labeled.csv
+  Rows: 1050
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 373
+    Affected individuals: 256
+    Sympathy and support: 125
+    Not labeled: 110
+    Caution and advice: 71
+    Infrastructure and utilities: 44
+    Donations and volunteering: 36
+    Not applicable: 35
+
+  File: CrisisLexT26\2012_Italy_earthquakes\2012_Italy_earthquakes-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 320
+    Sympathy and support: 166
+    Caution and advice: 152
+    Affected individuals: 117
+    Donations and volunteering: 108
+    Not labeled: 60
+    Infrastructure and utilities: 49
+    Not applicable: 28
+
+  File: CrisisLexT26\2012_Philipinnes_floods\2012_Philipinnes_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 332
+    Affected individuals: 193
+    Sympathy and support: 108
+    Caution and advice: 105
+    Not labeled: 94
+    Infrastructure and utilities: 73
+    Other Useful Information: 63
+    Not applicable: 32
+
+  File: CrisisLexT26\2012_Typhoon_Pablo\2012_Typhoon_Pablo-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Caution and advice: 213
+    Sympathy and support: 209
+    Affected individuals: 148
+    Other Useful Information: 146
+    Donations and volunteering: 116
+    Not labeled: 93
+    Infrastructure and utilities: 39
+    Not applicable: 36
+
+  File: CrisisLexT26\2012_Venezuela_refinery\2012_Venezuela_refinery-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 395
+    Sympathy and support: 140
+    Infrastructure and utilities: 137
+    Affected individuals: 104
+    Donations and volunteering: 91
+    Not applicable: 67
+    Not labeled: 61
+    Caution and advice: 5
+
+  File: CrisisLexT26\2013_Alberta_floods\2013_Alberta_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 220
+    Infrastructure and utilities: 199
+    Other Useful Information: 173
+    Sympathy and support: 139
+    Caution and advice: 104
+    Affected individuals: 78
+    Not applicable: 70
+    Not labeled: 17
+
+  File: CrisisLexT26\2013_Australia_bushfire\2013_Australia_bushfire-tweets_labeled.csv
+  Rows: 1199
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 378
+    Not labeled: 250
+    Caution and advice: 202
+    Sympathy and support: 161
+    Affected individuals: 75
+    Infrastructure and utilities: 73
+    Donations and volunteering: 41
+    Not applicable: 19
+
+  File: CrisisLexT26\2013_Bohol_earthquake\2013_Bohol_earthquake-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 490
+    Other Useful Information: 160
+    Affected individuals: 147
+    Infrastructure and utilities: 69
+    Donations and volunteering: 42
+    Caution and advice: 35
+    Not labeled: 31
+    Not applicable: 26
+
+  File: CrisisLexT26\2013_Boston_bombings\2013_Boston_bombings-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 381
+    Sympathy and support: 370
+    Affected individuals: 107
+    Not labeled: 71
+    Donations and volunteering: 29
+    Caution and advice: 19
+    Not applicable: 16
+    Infrastructure and utilities: 7
+
+  File: CrisisLexT26\2013_Brazil_nightclub_fire\2013_Brazil_nightclub_fire-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 374
+    Affected individuals: 261
+    Other Useful Information: 248
+    Not labeled: 48
+    Donations and volunteering: 31
+    Not applicable: 30
+    Infrastructure and utilities: 6
+    Caution and advice: 2
+
+  File: CrisisLexT26\2013_Colorado_floods\2013_Colorado_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 222
+    Affected individuals: 205
+    Infrastructure and utilities: 175
+    Donations and volunteering: 149
+    Sympathy and support: 77
+    Not labeled: 75
+    Caution and advice: 73
+    Not applicable: 24
+
+  File: CrisisLexT26\2013_Glasgow_helicopter_crash\2013_Glasgow_helicopter_crash-tweets_labeled.csv
+  Rows: 1100
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 249
+    Affected individuals: 248
+    Other Useful Information: 239
+    Not labeled: 180
+    Infrastructure and utilities: 75
+    Donations and volunteering: 69
+    Not applicable: 35
+    Caution and advice: 5
+
+  File: CrisisLexT26\2013_LA_airport_shootings\2013_LA_airport_shootings-tweets_labeled.csv
+  Rows: 1032
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Affected individuals: 423
+    Other Useful Information: 262
+    Sympathy and support: 137
+    Not labeled: 119
+    Infrastructure and utilities: 57
+    Caution and advice: 17
+    Not applicable: 17
+
+  File: CrisisLexT26\2013_Lac_Megantic_train_crash\2013_Lac_Megantic_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 460
+    Affected individuals: 161
+    Not labeled: 109
+    Sympathy and support: 99
+    Donations and volunteering: 80
+    Infrastructure and utilities: 66
+    Not applicable: 18
+    Caution and advice: 7
+
+  File: CrisisLexT26\2013_Manila_floods\2013_Manila_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Caution and advice: 247
+    Donations and volunteering: 240
+    Sympathy and support: 152
+    Not applicable: 113
+    Other Useful Information: 99
+    Not labeled: 79
+    Affected individuals: 38
+    Infrastructure and utilities: 32
+
+  File: CrisisLexT26\2013_NY_train_crash\2013_NY_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 456
+    Affected individuals: 386
+    Sympathy and support: 72
+    Infrastructure and utilities: 51
+    Caution and advice: 30
+    Donations and volunteering: 4
+    Not labeled: 1
+
+  File: CrisisLexT26\2013_Queensland_floods\2013_Queensland_floods-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Not labeled: 281
+    Other Useful Information: 279
+    Caution and advice: 219
+    Affected individuals: 128
+    Infrastructure and utilities: 121
+    Sympathy and support: 85
+    Donations and volunteering: 60
+    Not applicable: 27
+
+  File: CrisisLexT26\2013_Russia_meteor\2013_Russia_meteor-tweets_labeled.csv
+  Rows: 1442
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 557
+    Not labeled: 307
+    Affected individuals: 207
+    Not applicable: 186
+    Sympathy and support: 136
+    Infrastructure and utilities: 35
+    Caution and advice: 13
+    Donations and volunteering: 1
+
+  File: CrisisLexT26\2013_Sardinia_floods\2013_Sardinia_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 265
+    Other Useful Information: 196
+    Donations and volunteering: 148
+    Affected individuals: 123
+    Caution and advice: 123
+    Not labeled: 74
+    Infrastructure and utilities: 55
+    Not applicable: 16
+
+  File: CrisisLexT26\2013_Savar_building_collapse\2013_Savar_building_collapse-tweets_labeled.csv
+  Rows: 1250
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Affected individuals: 499
+    Not labeled: 339
+    Other Useful Information: 300
+    Not applicable: 37
+    Sympathy and support: 29
+    Infrastructure and utilities: 19
+    Donations and volunteering: 16
+    Caution and advice: 11
+
+  File: CrisisLexT26\2013_Singapore_haze\2013_Singapore_haze-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 340
+    Caution and advice: 216
+    Not applicable: 202
+    Affected individuals: 89
+    Not labeled: 67
+    Sympathy and support: 61
+    Infrastructure and utilities: 20
+    Donations and volunteering: 5
+
+  File: CrisisLexT26\2013_Spain_train_crash\2013_Spain_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Other Useful Information: 422
+    Affected individuals: 297
+    Sympathy and support: 209
+    Donations and volunteering: 51
+    Not labeled: 9
+    Caution and advice: 5
+    Not applicable: 4
+    Infrastructure and utilities: 3
+
+  File: CrisisLexT26\2013_Typhoon_Yolanda\2013_Typhoon_Yolanda-tweets_labeled.csv
+  Rows: 1048
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Donations and volunteering: 410
+    Sympathy and support: 180
+    Other Useful Information: 123
+    Affected individuals: 109
+    Not labeled: 108
+    Caution and advice: 81
+    Infrastructure and utilities: 21
+    Not applicable: 16
+
+  File: CrisisLexT26\2013_West_Texas_explosion\2013_West_Texas_explosion-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  Text column:  Tweet Text
+  ID column: Tweet ID
+  Empty text: 0
+  Duplicate IDs within file: 0
+  Distribution ( Information Type):
+    Sympathy and support: 368
+    Other Useful Information: 211
+    Affected individuals: 196
+    Not labeled: 89
+    Infrastructure and utilities: 51
+    Donations and volunteering: 42
+    Not applicable: 28
+    Caution and advice: 15
+
+TOTAL ROWS IN CSV FILES: 55866
+
+C26 labeled files found: 52

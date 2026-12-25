@@ -1,19 +1,27 @@
-
+from pathlib import Path
 from transformers import AutoTokenizer, AutoModel
 
 
-# Hugging Face checkpoint
-MODEL_ID = "vinai/bertweet-base"
+# Project root
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# BERTweet DAPT best checkpoint
+MODEL_PATH = (
+    PROJECT_ROOT
+    / "models"
+    / "bertweet_dapt_v2"
+    / "best"
+)
 
 
 def load_tokenizer():
     """
-    Load tokenizer khusus BERTweet.
-    Normalization mengikuti preprocessing tweet BERTweet.
+    Load tokenizer BERTweet hasil DAPT.
     """
     tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_ID,
-        normalization=True
+        str(MODEL_PATH),
+        normalization=True,
+        local_files_only=True
     )
 
     return tokenizer
@@ -21,16 +29,15 @@ def load_tokenizer():
 
 def load_encoder():
     """
-    Load pretrained BERTweet sebagai encoder.
-    Language modeling head tidak digunakan dalam Cross-Encoder.
+    Load BERTweet encoder hasil DAPT.
     """
-    encoder = AutoModel.from_pretrained(MODEL_ID)
+    encoder = AutoModel.from_pretrained(
+        str(MODEL_PATH),
+        local_files_only=True
+    )
 
     return encoder
 
 
 def get_hidden_size(encoder):
-    """
-    Mengambil dimensi hidden size dari konfigurasi encoder.
-    """
     return encoder.config.hidden_size

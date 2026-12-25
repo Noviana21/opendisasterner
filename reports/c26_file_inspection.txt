@@ -1,0 +1,358 @@
+===========================================================================
+CRISISLEXT26 FILE INSPECTION
+===========================================================================
+Dataset root: D:\SKRIPSI\opendisasterner\data\CrisisLexT26
+Event folders found: 26
+
+---------------------------------------------------------------------------
+EVENT: 2012_Colorado_wildfires
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Colorado_wildfires
+Labeled CSV candidates: 1
+
+File: 2012_Colorado_wildfires\2012_Colorado_wildfires-tweets_labeled.csv
+  Data rows: 1200
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 824571196d302abbf566c78715a90db24cbca66a99cbc128483b0df458ae77ab
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Costa_Rica_earthquake
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Costa_Rica_earthquake
+Labeled CSV candidates: 1
+
+File: 2012_Costa_Rica_earthquake\2012_Costa_Rica_earthquake-tweets_labeled.csv
+  Data rows: 1412
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 0b8cf3247f4d96bcb2b88e3fe04498e262c53ca4c8f5b6475ffcab2c9c7d21ea
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Guatemala_earthquake
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Guatemala_earthquake
+Labeled CSV candidates: 1
+
+File: 2012_Guatemala_earthquake\2012_Guatemala_earthquake-tweets_labeled.csv
+  Data rows: 1050
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 0f4792e0cd88ae64b24024641ea823e6a96832e3e29444f0a865dfff0e02e792
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Italy_earthquakes
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Italy_earthquakes
+Labeled CSV candidates: 1
+
+File: 2012_Italy_earthquakes\2012_Italy_earthquakes-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 030186bed3c8088835af0984f1509ac348b0bb6e384f569c8bc04604c959e2c2
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Philipinnes_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Philipinnes_floods
+Labeled CSV candidates: 1
+
+File: 2012_Philipinnes_floods\2012_Philipinnes_floods-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: bb1d4de39f7e69b58a539076aa2f92c9313f79fea47ec5d861f0da4b06162766
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Typhoon_Pablo
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Typhoon_Pablo
+Labeled CSV candidates: 1
+
+File: 2012_Typhoon_Pablo\2012_Typhoon_Pablo-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: b8ea911d5647db7f4d0227fb453f5bbfe90750d61a734c49be3fba34bede47ea
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2012_Venezuela_refinery
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2012_Venezuela_refinery
+Labeled CSV candidates: 1
+
+File: 2012_Venezuela_refinery\2012_Venezuela_refinery-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: a2e8202857f3ce6a7a7918f29d94969dde5b97002c60133a7038ac3bb5ba46be
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Alberta_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Alberta_floods
+Labeled CSV candidates: 1
+
+File: 2013_Alberta_floods\2013_Alberta_floods-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 8fea88d320115e3ff37965b62600af70b17dc5ddf0be0700379a9fc57c8d3e12
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Australia_bushfire
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Australia_bushfire
+Labeled CSV candidates: 1
+
+File: 2013_Australia_bushfire\2013_Australia_bushfire-tweets_labeled.csv
+  Data rows: 1199
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 9b392c44e8622e10749d9bf02557b8cdf530581b67b517e475320bc1d218b9b9
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Bohol_earthquake
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Bohol_earthquake
+Labeled CSV candidates: 1
+
+File: 2013_Bohol_earthquake\2013_Bohol_earthquake-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 4132aa63ab58bf551faafbc0390763c87f1389ba7c1787ebd0df841f184595b6
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Boston_bombings
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Boston_bombings
+Labeled CSV candidates: 1
+
+File: 2013_Boston_bombings\2013_Boston_bombings-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 5b8852e468e748f4bc01e0cd46382d68aea842bff430497aea950162d69aba5f
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Brazil_nightclub_fire
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Brazil_nightclub_fire
+Labeled CSV candidates: 1
+
+File: 2013_Brazil_nightclub_fire\2013_Brazil_nightclub_fire-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 4e3f409b7dc6ec8e13087689aaf15d1eedeaba96b8088d3eb81cafe437142769
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Colorado_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Colorado_floods
+Labeled CSV candidates: 1
+
+File: 2013_Colorado_floods\2013_Colorado_floods-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 0d64df5705711d6bc2ada795ebd5fdce8d508b7240eb94a215151ec016995a4f
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Glasgow_helicopter_crash
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Glasgow_helicopter_crash
+Labeled CSV candidates: 1
+
+File: 2013_Glasgow_helicopter_crash\2013_Glasgow_helicopter_crash-tweets_labeled.csv
+  Data rows: 1100
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 908248224691ae033368416c288a1a500f7ca0c9d4fbf23d7ab21ce025dc684b
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_LA_airport_shootings
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_LA_airport_shootings
+Labeled CSV candidates: 1
+
+File: 2013_LA_airport_shootings\2013_LA_airport_shootings-tweets_labeled.csv
+  Data rows: 1032
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 8717be3f3c39e257f1232fcfda1d4d8d65474f9b7a2dc081a00b35d6ac7ba6cd
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Lac_Megantic_train_crash
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Lac_Megantic_train_crash
+Labeled CSV candidates: 1
+
+File: 2013_Lac_Megantic_train_crash\2013_Lac_Megantic_train_crash-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 5d02b88c219e47dd7ffe1fa8bba1c770a52569ce907b45767d8be11aa789ad25
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Manila_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Manila_floods
+Labeled CSV candidates: 1
+
+File: 2013_Manila_floods\2013_Manila_floods-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: aeb71fd5dfa3f029b6d16cc5662990b465be1d12e5097ef0116eb69418ad0fb5
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_NY_train_crash
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_NY_train_crash
+Labeled CSV candidates: 1
+
+File: 2013_NY_train_crash\2013_NY_train_crash-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 4645d66c38c9d0cfc30a5901e40649ff7438c9a7140d6c05b83f74b04eeb39d1
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Queensland_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Queensland_floods
+Labeled CSV candidates: 1
+
+File: 2013_Queensland_floods\2013_Queensland_floods-tweets_labeled.csv
+  Data rows: 1200
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: a2e05dcccf392b69fb895fc8d5723f4853d2b4ac7b988a0b1140072342f25a71
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Russia_meteor
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Russia_meteor
+Labeled CSV candidates: 1
+
+File: 2013_Russia_meteor\2013_Russia_meteor-tweets_labeled.csv
+  Data rows: 1442
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: e002597279c4f79733c3b44d929c7a68acc8cbef58ea233ec5db5700ce781abe
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Sardinia_floods
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Sardinia_floods
+Labeled CSV candidates: 1
+
+File: 2013_Sardinia_floods\2013_Sardinia_floods-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 4dd6309dc77635e90b843f2e2c77c83a284ac0e7b068c5c9e7d166cd5bc084bc
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Savar_building_collapse
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Savar_building_collapse
+Labeled CSV candidates: 1
+
+File: 2013_Savar_building_collapse\2013_Savar_building_collapse-tweets_labeled.csv
+  Data rows: 1250
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 6d46c4e588d3d4b8c9b4849d01bdfaea9b7d1860198c04ac73eeda73b1264d6d
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Singapore_haze
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Singapore_haze
+Labeled CSV candidates: 1
+
+File: 2013_Singapore_haze\2013_Singapore_haze-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 0653be29e289558e427fca1f5443e063bbf496dd7e48b6f96dd5a13ebc0fc976
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Spain_train_crash
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Spain_train_crash
+Labeled CSV candidates: 1
+
+File: 2013_Spain_train_crash\2013_Spain_train_crash-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 279f5b3460ac8ed6fb44a05d7a7d2f10c7026cc29c0261a1b29b0fe5ec0c34f5
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_Typhoon_Yolanda
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_Typhoon_Yolanda
+Labeled CSV candidates: 1
+
+File: 2013_Typhoon_Yolanda\2013_Typhoon_Yolanda-tweets_labeled.csv
+  Data rows: 1048
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 186577777b0ce59df15b36c5efe25c8abe8a06e9de424da0e24da8228a73d27d
+
+STATUS: ONE LABELED FILE FOUND
+
+---------------------------------------------------------------------------
+EVENT: 2013_West_Texas_explosion
+---------------------------------------------------------------------------
+Event folder: D:\SKRIPSI\opendisasterner\data\CrisisLexT26\2013_West_Texas_explosion
+Labeled CSV candidates: 1
+
+File: 2013_West_Texas_explosion\2013_West_Texas_explosion-tweets_labeled.csv
+  Data rows: 1000
+  Columns: ['Tweet ID', 'Tweet Text', 'Information Source', 'Information Type', 'Informativeness']
+  SHA256: 6a875c05a5e975f1a3a07568cc6fbdef8391989aae1b9224240e1cacb156a964
+
+STATUS: ONE LABELED FILE FOUND
+
+===========================================================================
+FINAL INSPECTION SUMMARY
+===========================================================================
+Event folders: 26
+Usable labeled files counted: 26
+Total data rows counted: 27933
+Identical duplicate copies: 0
+Events without labeled files: 0
+Events with multiple files: 0
+Events with different files: 0
+
+===========================================================================
+INSPECTION COMPLETED
+===========================================================================

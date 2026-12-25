@@ -214,3 +214,34 @@ checkpoints/
 __pycache__/
 .ipynb_checkpoints/
 .cache/
+
+# =========================
+# PRETRAINED MODELS & MODEL CACHE
+# =========================
+models/
+model/
+huggingface/
+.cache/huggingface/
+
+# Model weight files
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Tokenizer/model cache
+*.msgpack
+*.h5
+*.ot
+
+# =========================
+# EXPERIMENT ARTIFACTS
+# =========================
+outputs/
+runs/
+wandb/
+lightning_logs/
+tensorboard/
+checkpoints/

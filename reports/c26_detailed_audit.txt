@@ -1,0 +1,772 @@
+===========================================================================
+CRISISLEXT26 DETAILED AUDIT
+===========================================================================
+Dataset directory: D:\SKRIPSI\GWE\Disaster-NER-LLM\data\CrisisLexT26
+Labeled CSV files found: 52
+
+[1] EVENT: 2012_Colorado_wildfires
+  File: 2012_Colorado_wildfires\2012_Colorado_wildfires-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    #Intern #US #TATTOO #Wisconsin #Ohio #NC #PA #Florida #Colorado #Iowa #Nevada #Virginia #NV #mlb Travel Destinations---&gt;http://t.co/TIHBJKF2
+
+[2] EVENT: 2012_Costa_Rica_earthquake
+  File: 2012_Costa_Rica_earthquake\2012_Costa_Rica_earthquake-tweets_labeled.csv
+  Rows: 1412
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    #earthquake M 3.3, Virgin Islands region: September 01, 2012 06:10:29 GMT http://t.co/wi04LJ1D
+
+[3] EVENT: 2012_Guatemala_earthquake
+  File: 2012_Guatemala_earthquake\2012_Guatemala_earthquake-tweets_labeled.csv
+  Rows: 1050
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    Con todo mi #guatemala
+
+[4] EVENT: 2012_Italy_earthquakes
+  File: 2012_Italy_earthquakes\2012_Italy_earthquakes-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    E #Navelli... a che punto siamo? Dov'è il piano di #ricostruzione? #laquila #sisma #terremoto http://t.co/z7ZO4wQ8
+
+[5] EVENT: 2012_Philipinnes_floods
+  File: 2012_Philipinnes_floods\2012_Philipinnes_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    Philippine floods worsen as death toll hits 14 in wake of ‘Gener’ http://t.co/gnhkYRS6 #Philippines #national
+
+[6] EVENT: 2012_Typhoon_Pablo
+  File: 2012_Typhoon_Pablo\2012_Typhoon_Pablo-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    HOY es nuestro dia @Maria_21_music  #nerea #andres  #diego #gonzalo #elena #jaime #sergio #pablo #anxo
+
+[7] EVENT: 2012_Venezuela_refinery
+  File: 2012_Venezuela_refinery\2012_Venezuela_refinery-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    Entre mal estado de Plantas Josefa Camejo y Planta Centro sin Planta Tucacas #Falcon muy mal #sinluz http://t.co/Kt0AFg2O
+
+[8] EVENT: 2013_Alberta_floods
+  File: 2013_Alberta_floods\2013_Alberta_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @CBCAlerts: Canmore, Alta. declares state of emergency due to flooding  - with some residents being moved to community centre #Alberta
+
+[9] EVENT: 2013_Australia_bushfire
+  File: 2013_Australia_bushfire\2013_Australia_bushfire-tweets_labeled.csv
+  Rows: 1199
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    It's ridiculous,,,RT @ThatGuyTiisetso: #redoctober making people so emotional its crazy
+
+[10] EVENT: 2013_Bohol_earthquake
+  File: 2013_Bohol_earthquake\2013_Bohol_earthquake-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @mariexplorer: Good morning #cebu #sea #paradise #philippines #ocean http://t.co/lMOuXMRIZe
+
+[11] EVENT: 2013_Boston_bombings
+  File: 2013_Boston_bombings\2013_Boston_bombings-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @VitoCaro7: Good luck to @kyle_piersma today! It seems like just yesterday I beat you in the river bank run #bostonmarathon
+
+[12] EVENT: 2013_Brazil_nightclub_fire
+  File: 2013_Brazil_nightclub_fire\2013_Brazil_nightclub_fire-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    #SaNTaMaRIa ToMaNDo Con Mi eSPoSiTo Que aMo y Me HaCe Tan FeLiZ @travisscolt
+
+[13] EVENT: 2013_Colorado_floods
+  File: 2013_Colorado_floods\2013_Colorado_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    #Longmont #CO The Tiny Tim Center is now #hiring. Book Keeper http://t.co/l4m5iSOmTw #tweetmyjobs
+
+[14] EVENT: 2013_Glasgow_helicopter_crash
+  File: 2013_Glasgow_helicopter_crash\2013_Glasgow_helicopter_crash-tweets_labeled.csv
+  Rows: 1100
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    My car air freshener is better than yours #helicopter #bigkid http://t.co/QWTLwABs8r
+
+[15] EVENT: 2013_LA_airport_shootings
+  File: 2013_LA_airport_shootings\2013_LA_airport_shootings-tweets_labeled.csv
+  Rows: 1032
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    KING D ROYALTY http://t.co/eXjB4V0rbx … #LA #LAX #OAKLAND #SF #BAYAREA #VEGAS #LOSANGELES #CALI #SEO #SMM #WP #OC #MUSIC #BLOGS #TURNUP 34
+
+[16] EVENT: 2013_Lac_Megantic_train_crash
+  File: 2013_Lac_Megantic_train_crash\2013_Lac_Megantic_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1
+  Example tweet:
+    RT @mdumais: Lac-Mégantic: les premières vidéos citoyens de la catastrophe  (suite) https://t.co/GXQk4gdIoG
+
+[17] EVENT: 2013_Manila_floods
+  File: 2013_Manila_floods\2013_Manila_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @dost_pagasa: WEATHER BULLETIN No. 2 Tropical Cyclone Alert: Tropical Depression “#MaringPH”   Issued at 11:00AM 17 August... http://t.c…
+
+[18] EVENT: 2013_NY_train_crash
+  File: 2013_NY_train_crash\2013_NY_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    NYPD calling Level 3 mobilization (borough-wide) for possible train derailment near Spuyten Duyvil Metro North station in the Bronx
+
+[19] EVENT: 2013_Queensland_floods
+  File: 2013_Queensland_floods\2013_Queensland_floods-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @AdmireAriana: Heat wave in Australia. Flooding in Jakarta, Indonesia. The world is going wrong.
+
+[20] EVENT: 2013_Russia_meteor
+  File: 2013_Russia_meteor\2013_Russia_meteor-tweets_labeled.csv
+  Rows: 1442
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    Следователи по УрФО задержали челябинца причастного к бойне на Торнадо  #Chelyabinsk  http://t.co/OSjntPbI
+
+[21] EVENT: 2013_Sardinia_floods
+  File: 2013_Sardinia_floods\2013_Sardinia_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    #Oristano celebra gli avieri sardi morti a #Sutri -furono trucidati dai #nazisti nel 1943 #sardegna #guerra... http://t.co/TWxK74YVAv
+
+[22] EVENT: 2013_Savar_building_collapse
+  File: 2013_Savar_building_collapse\2013_Savar_building_collapse-tweets_labeled.csv
+  Rows: 1250
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @Projonmo13: 1st Lady speaker of #Bangladesh &amp; Hefajot-e-Rajakar! #shahbag #saveBangladesh যে সংসদের স্পিকার একজন নারী (cont) http:/…
+
+[23] EVENT: 2013_Singapore_haze
+  File: 2013_Singapore_haze\2013_Singapore_haze-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    RT @_SGkid: They should spin the Flyer at a very high speed so Singapore will be cooler and blow the haze away.
+
+[24] EVENT: 2013_Spain_train_crash
+  File: 2013_Spain_train_crash\2013_Spain_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    España busca exportar su tren de alta velocidad http://t.co/3DpZkTxvJg
+
+[25] EVENT: 2013_Typhoon_Yolanda
+  File: 2013_Typhoon_Yolanda\2013_Typhoon_Yolanda-tweets_labeled.csv
+  Rows: 1048
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    May super typhoon pala this weekend, Paano na kaya tayo?!?!
+
+[26] EVENT: 2013_West_Texas_explosion
+  File: 2013_West_Texas_explosion\2013_West_Texas_explosion-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 0
+  Example tweet:
+    @MontesCb7 Waco, Texas!! I use to live near there, ilived in McKinney, tx near Plano where the D is made lol
+
+[27] EVENT: 2012_Colorado_wildfires
+  File: CrisisLexT26\2012_Colorado_wildfires\2012_Colorado_wildfires-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1200
+  Example tweet:
+    #Intern #US #TATTOO #Wisconsin #Ohio #NC #PA #Florida #Colorado #Iowa #Nevada #Virginia #NV #mlb Travel Destinations---&gt;http://t.co/TIHBJKF2
+
+[28] EVENT: 2012_Costa_Rica_earthquake
+  File: CrisisLexT26\2012_Costa_Rica_earthquake\2012_Costa_Rica_earthquake-tweets_labeled.csv
+  Rows: 1412
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1412
+  Example tweet:
+    #earthquake M 3.3, Virgin Islands region: September 01, 2012 06:10:29 GMT http://t.co/wi04LJ1D
+
+[29] EVENT: 2012_Guatemala_earthquake
+  File: CrisisLexT26\2012_Guatemala_earthquake\2012_Guatemala_earthquake-tweets_labeled.csv
+  Rows: 1050
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1050
+  Example tweet:
+    Con todo mi #guatemala
+
+[30] EVENT: 2012_Italy_earthquakes
+  File: CrisisLexT26\2012_Italy_earthquakes\2012_Italy_earthquakes-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    E #Navelli... a che punto siamo? Dov'è il piano di #ricostruzione? #laquila #sisma #terremoto http://t.co/z7ZO4wQ8
+
+[31] EVENT: 2012_Philipinnes_floods
+  File: CrisisLexT26\2012_Philipinnes_floods\2012_Philipinnes_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    Philippine floods worsen as death toll hits 14 in wake of ‘Gener’ http://t.co/gnhkYRS6 #Philippines #national
+
+[32] EVENT: 2012_Typhoon_Pablo
+  File: CrisisLexT26\2012_Typhoon_Pablo\2012_Typhoon_Pablo-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    HOY es nuestro dia @Maria_21_music  #nerea #andres  #diego #gonzalo #elena #jaime #sergio #pablo #anxo
+
+[33] EVENT: 2012_Venezuela_refinery
+  File: CrisisLexT26\2012_Venezuela_refinery\2012_Venezuela_refinery-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    Entre mal estado de Plantas Josefa Camejo y Planta Centro sin Planta Tucacas #Falcon muy mal #sinluz http://t.co/Kt0AFg2O
+
+[34] EVENT: 2013_Alberta_floods
+  File: CrisisLexT26\2013_Alberta_floods\2013_Alberta_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @CBCAlerts: Canmore, Alta. declares state of emergency due to flooding  - with some residents being moved to community centre #Alberta
+
+[35] EVENT: 2013_Australia_bushfire
+  File: CrisisLexT26\2013_Australia_bushfire\2013_Australia_bushfire-tweets_labeled.csv
+  Rows: 1199
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1199
+  Example tweet:
+    It's ridiculous,,,RT @ThatGuyTiisetso: #redoctober making people so emotional its crazy
+
+[36] EVENT: 2013_Bohol_earthquake
+  File: CrisisLexT26\2013_Bohol_earthquake\2013_Bohol_earthquake-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @mariexplorer: Good morning #cebu #sea #paradise #philippines #ocean http://t.co/lMOuXMRIZe
+
+[37] EVENT: 2013_Boston_bombings
+  File: CrisisLexT26\2013_Boston_bombings\2013_Boston_bombings-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @VitoCaro7: Good luck to @kyle_piersma today! It seems like just yesterday I beat you in the river bank run #bostonmarathon
+
+[38] EVENT: 2013_Brazil_nightclub_fire
+  File: CrisisLexT26\2013_Brazil_nightclub_fire\2013_Brazil_nightclub_fire-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    #SaNTaMaRIa ToMaNDo Con Mi eSPoSiTo Que aMo y Me HaCe Tan FeLiZ @travisscolt
+
+[39] EVENT: 2013_Colorado_floods
+  File: CrisisLexT26\2013_Colorado_floods\2013_Colorado_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    #Longmont #CO The Tiny Tim Center is now #hiring. Book Keeper http://t.co/l4m5iSOmTw #tweetmyjobs
+
+[40] EVENT: 2013_Glasgow_helicopter_crash
+  File: CrisisLexT26\2013_Glasgow_helicopter_crash\2013_Glasgow_helicopter_crash-tweets_labeled.csv
+  Rows: 1100
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1100
+  Example tweet:
+    My car air freshener is better than yours #helicopter #bigkid http://t.co/QWTLwABs8r
+
+[41] EVENT: 2013_LA_airport_shootings
+  File: CrisisLexT26\2013_LA_airport_shootings\2013_LA_airport_shootings-tweets_labeled.csv
+  Rows: 1032
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1032
+  Example tweet:
+    KING D ROYALTY http://t.co/eXjB4V0rbx … #LA #LAX #OAKLAND #SF #BAYAREA #VEGAS #LOSANGELES #CALI #SEO #SMM #WP #OC #MUSIC #BLOGS #TURNUP 34
+
+[42] EVENT: 2013_Lac_Megantic_train_crash
+  File: CrisisLexT26\2013_Lac_Megantic_train_crash\2013_Lac_Megantic_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @mdumais: Lac-Mégantic: les premières vidéos citoyens de la catastrophe  (suite) https://t.co/GXQk4gdIoG
+
+[43] EVENT: 2013_Manila_floods
+  File: CrisisLexT26\2013_Manila_floods\2013_Manila_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @dost_pagasa: WEATHER BULLETIN No. 2 Tropical Cyclone Alert: Tropical Depression “#MaringPH”   Issued at 11:00AM 17 August... http://t.c…
+
+[44] EVENT: 2013_NY_train_crash
+  File: CrisisLexT26\2013_NY_train_crash\2013_NY_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    NYPD calling Level 3 mobilization (borough-wide) for possible train derailment near Spuyten Duyvil Metro North station in the Bronx
+
+[45] EVENT: 2013_Queensland_floods
+  File: CrisisLexT26\2013_Queensland_floods\2013_Queensland_floods-tweets_labeled.csv
+  Rows: 1200
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1200
+  Example tweet:
+    RT @AdmireAriana: Heat wave in Australia. Flooding in Jakarta, Indonesia. The world is going wrong.
+
+[46] EVENT: 2013_Russia_meteor
+  File: CrisisLexT26\2013_Russia_meteor\2013_Russia_meteor-tweets_labeled.csv
+  Rows: 1442
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1442
+  Example tweet:
+    Следователи по УрФО задержали челябинца причастного к бойне на Торнадо  #Chelyabinsk  http://t.co/OSjntPbI
+
+[47] EVENT: 2013_Sardinia_floods
+  File: CrisisLexT26\2013_Sardinia_floods\2013_Sardinia_floods-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    #Oristano celebra gli avieri sardi morti a #Sutri -furono trucidati dai #nazisti nel 1943 #sardegna #guerra... http://t.co/TWxK74YVAv
+
+[48] EVENT: 2013_Savar_building_collapse
+  File: CrisisLexT26\2013_Savar_building_collapse\2013_Savar_building_collapse-tweets_labeled.csv
+  Rows: 1250
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1250
+  Example tweet:
+    RT @Projonmo13: 1st Lady speaker of #Bangladesh &amp; Hefajot-e-Rajakar! #shahbag #saveBangladesh যে সংসদের স্পিকার একজন নারী (cont) http:/…
+
+[49] EVENT: 2013_Singapore_haze
+  File: CrisisLexT26\2013_Singapore_haze\2013_Singapore_haze-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    RT @_SGkid: They should spin the Flyer at a very high speed so Singapore will be cooler and blow the haze away.
+
+[50] EVENT: 2013_Spain_train_crash
+  File: CrisisLexT26\2013_Spain_train_crash\2013_Spain_train_crash-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    España busca exportar su tren de alta velocidad http://t.co/3DpZkTxvJg
+
+[51] EVENT: 2013_Typhoon_Yolanda
+  File: CrisisLexT26\2013_Typhoon_Yolanda\2013_Typhoon_Yolanda-tweets_labeled.csv
+  Rows: 1048
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1048
+  Example tweet:
+    May super typhoon pala this weekend, Paano na kaya tayo?!?!
+
+[52] EVENT: 2013_West_Texas_explosion
+  File: CrisisLexT26\2013_West_Texas_explosion\2013_West_Texas_explosion-tweets_labeled.csv
+  Rows: 1000
+  Columns: ['Tweet ID', ' Tweet Text', ' Information Source', ' Information Type', ' Informativeness']
+  ID column: Tweet ID
+  Text column:  Tweet Text
+  Information Source column:  Information Source
+  Information Type column:  Information Type
+  Informativeness column:  Informativeness
+  Empty text: 0
+  Duplicate IDs encountered: 1000
+  Example tweet:
+    @MontesCb7 Waco, Texas!! I use to live near there, ilived in McKinney, tx near Plano where the D is made lol
+
+===========================================================================
+OVERALL SUMMARY
+===========================================================================
+Labeled files: 52
+Total rows: 55866
+Unique tweet IDs across files: 27932
+Duplicate IDs encountered: 27934
+Empty text rows: 0
+
+INFORMATION TYPE DISTRIBUTION
+  Other Useful Information: 15254
+  Affected individuals: 9580
+  Sympathy and support: 9300
+  Not labeled: 6838
+  Donations and volunteering: 4808
+  Caution and advice: 4612
+  Infrastructure and utilities: 3198
+  Not applicable: 2276
+
+INFORMATIVENESS DISTRIBUTION
+  Related and informative: 33698
+  Related - but not informative: 15464
+  Not related: 5726
+  Not applicable: 978
+
+INFORMATION SOURCE DISTRIBUTION
+  Media: 20314
+  Outsiders: 18504
+  Not labeled: 6688
+  Eyewitness: 4386
+  Government: 2348
+  NGOs: 1964
+  Business: 838
+  Not applicable: 824
+
+===========================================================================
+AUDIT COMPLETED
+===========================================================================

@@ -42,27 +42,108 @@ warnings.simplefilter('ignore')
 # -----------------------------------------------------------------------------------------------
 
 
-def train(epoch, train_set, processor):
-    dataset = iter(train_set)
-    pbar = tqdm(dataset)
-    moving_loss = 0
+# ini di-comment
+# def train(epoch, train_set, processor):
+#     dataset = iter(train_set)
+#     pbar = tqdm(dataset)
+#     moving_loss = 0
+#     net.train()
+#     n = 1
+#     for data in pbar:
+#         net.zero_grad()
+#         batch = tuple(t.to(device) for t in data)
+#         inputs = processor.batch_to_dict(batch)
+#         __, loss = net(**inputs)
+#         loss.backward()
+#         optimizer.step()
+#         moving_loss += sqrt(loss.cpu().item())
+
+#         pbar.set_description(
+#             'Epoch: {}; Loss: {:.5f}; Moving Loss: {:.5f};'.format(
+#                 epoch + 1, loss.cpu().item(), moving_loss / n
+#             )
+#         )
+#         n += 1
+# ----------------------------------------------------------------------------------
+
+# tambahan
+def train(epoch, train_set, processor, expected_num_classes):
+    pbar = tqdm(train_set)
+    moving_loss = 0.0
     net.train()
     n = 1
+
     for data in pbar:
-        net.zero_grad()
+        optimizer.zero_grad(set_to_none=True)
+
         batch = tuple(t.to(device) for t in data)
         inputs = processor.batch_to_dict(batch)
-        __, loss = net(**inputs)
+
+        # Validasi jumlah input kandidat:
+        # 1 baseline NEG + jumlah positive entity types
+        expected_candidates = expected_num_classes
+
+        if inputs["input_ids"].shape[0] != expected_candidates:
+            raise ValueError(
+                f"Jumlah input kandidat salah. "
+                f"Expected: {expected_candidates}, "
+                f"Actual: {inputs['input_ids'].shape[0]}"
+            )
+
+        predictions, loss = net(**inputs)
+
+        # Validasi jumlah kelas output model
+        if predictions.shape[-1] != expected_num_classes:
+            raise ValueError(
+                f"Dimensi output model salah. "
+                f"Expected: {expected_num_classes} kelas, "
+                f"Actual: {predictions.shape[-1]} kelas."
+            )
+
+        # Validasi target label
+        labels = inputs["labels"]
+        valid_labels = labels[labels != -100]
+
+        if valid_labels.numel() == 0:
+            raise ValueError("Tidak ditemukan target label yang valid.")
+
+        if valid_labels.min().item() < 0:
+            raise ValueError("Target label memiliki indeks negatif selain -100.")
+
+        if valid_labels.max().item() >= expected_num_classes:
+            raise ValueError(
+                f"Target label di luar rentang kelas. "
+                f"Maximum target: {valid_labels.max().item()}, "
+                f"Jumlah kelas: {expected_num_classes}"
+            )
+
+        if not torch.isfinite(loss):
+            raise ValueError(
+                f"Loss tidak valid pada epoch {epoch + 1}: {loss.item()}"
+            )
+
         loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            net.parameters(),
+            args.max_grad_norm
+        )
+
         optimizer.step()
-        moving_loss += sqrt(loss.cpu().item())
+
+        current_loss = loss.detach().item()
+        moving_loss += current_loss
 
         pbar.set_description(
-            'Epoch: {}; Loss: {:.5f}; Moving Loss: {:.5f};'.format(
-                epoch + 1, loss.cpu().item(), moving_loss / n
+            "Epoch: {}; Loss: {:.5f}; Moving Loss: {:.5f}".format(
+                epoch + 1,
+                current_loss,
+                moving_loss / n
             )
         )
+
         n += 1
+# ----------------------------------------------------------------------------------
 
 
 # def valid(epoch, val_set, processor):
@@ -119,21 +200,32 @@ def valid(epoch, net, dev_datasets):
 #     tokenizer.save_pretrained(path)
 # ----------------------------------------------------------------
 # tambahan
-def save(model, path, tokenizer):
+def save(model, optimizer, path, tokenizer, stage,
+        completed_group=0, completed_epoch=0):
+
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
 
-    # Save OpenBioNER model weights
-    torch.save(
-        model.state_dict(),
-        path / "pytorch_model.bin"
-    )
+    # Simpan bobot model untuk pemuatan/inference biasa.
+    model_state = model.state_dict()
+    torch.save(model_state, path / "pytorch_model.bin")
 
-    # Save backbone configuration
     model.bert.config.save_pretrained(str(path))
-
-    # Save tokenizer
     tokenizer.save_pretrained(str(path))
+
+    # Simpan seluruh state agar training bisa dilanjutkan.
+    training_state = {
+        "model_state_dict": model_state,
+        "optimizer_state_dict": optimizer.state_dict(),
+        "stage": stage,
+        "completed_group": completed_group,
+        "completed_epoch": completed_epoch,
+        "learning_rate": args.lr,
+        "backbone": args.backbone,
+        "entity_labels": entity_labels,
+    }
+
+    torch.save(training_state, path / "training_state.pt")
 # ----------------------------------------------------------------
 
 
@@ -211,14 +303,28 @@ if __name__ == '__main__':
     # ---------------------------------------------------------------------------------------------------
     # tambahan
     parser.add_argument(
-        '--model_id',
+        '--backbone',
         type=str,
-        help="Select model id from HuggingFace repo",
-        default="vinai/bertweet-base"
+        choices=[
+            'bertweet',
+            'crisistransformer',
+            'crisisbert'
+        ],
+        default='bertweet',
+        help='Select one backbone for Cross-Encoder'
     )
     # ---------------------------------------------------------------------------------------------------
     parser.add_argument('--model_type', type=str, default="BertTaggerMultiClass", help="Select model")
-    parser.add_argument('--mask_entity_partially', type=bool, default=True)
+    # ini di-comment
+    # parser.add_argument('--mask_entity_partially', type=bool, default=True)
+    # ---------------------------------------------------------------------------------------------------
+    # tambahan
+    parser.add_argument(
+        '--mask_entity_partially',
+        action=argparse.BooleanOptionalAction,
+        default=True
+    )
+    # ---------------------------------------------------------------------------------------------------
     parser.add_argument('--embedding_path', type=str, help="Specify embedding path", default = "../data/cc.en.300.vec")
     parser.add_argument("--linear_dropout", default=0.5, type=float, help="Dropout of linear layer.")
     parser.add_argument("--linear_units_symbol", default=100, type=int, help="Dropout of linear layer.")
@@ -230,8 +336,24 @@ if __name__ == '__main__':
     parser.add_argument('-e', '--epochs', type=int, default=10, help='The number of epochs')
     parser.add_argument('-b', '--batch', type=int, default=3, help='Mini-batch size')
     parser.add_argument('--per_gpu_eval_batch_size', type=int, default=16, help='batch size for evaluation')
-    parser.add_argument('-o', '--output_dir', type=str, default='./',
-                        help='Output folder where the model, and output files will be pickled')
+    # ini di-comment
+    # parser.add_argument('-o', '--output_dir', type=str, default='./',
+    #                     help='Output folder where the model, and output files will be pickled')
+    # ------------------------------------------------------------------------------------------------------------------
+    # tambahan
+    parser.add_argument(
+        '-o', '--output_dir',
+        type=str,
+        default='./outputs',
+        help='Output folder for model checkpoints'
+    )
+    parser.add_argument(
+        "--neg_weight",
+        type=float,
+        required=True,
+        help="Class weight for NEG class during training."
+    )
+    # ------------------------------------------------------------------------------------------------------------------
     parser.add_argument('-c', '--checkpoint', type=str, default="100", help='Checkpoint model')
 
     # tambahan
@@ -249,6 +371,16 @@ if __name__ == '__main__':
     args.device = torch.device("cuda:0" if torch.cuda.is_available() and not args.no_cuda else "cpu")
 
     # tambahan
+    print("\n========== EXPERIMENT CONFIGURATION ==========")
+    print("Dataset:", args.dataset)
+    print("Backbone:", args.backbone)
+    print("Setting:", args.setting)
+    print("BroadScan masking:", args.broadscan_mask_probability)
+    print("Refine masking:", args.refine_mask_probability)
+    print("BroadScan groups:", 5)
+    print("Refine epochs:", 2)
+    print("Output:", args.output_dir)
+    
     device = args.device
     # --------------------------------------------------------------------------------------
     
@@ -302,6 +434,39 @@ if __name__ == '__main__':
             setting=args.setting
         )
 
+        # --------------------------------------------------
+        # NORMALISASI ENTITY DESCRIPTIONS
+        # List -> Dictionary berdasarkan entity_labels
+        # --------------------------------------------------
+
+        if isinstance(entity_descriptions, list):
+            if len(entity_labels) != len(entity_descriptions):
+                raise ValueError(
+                    "Jumlah entity labels dan descriptions tidak sama: "
+                    f"{len(entity_labels)} labels, "
+                    f"{len(entity_descriptions)} descriptions."
+                )
+
+            entity_descriptions = dict(
+                zip(entity_labels, entity_descriptions)
+            )
+
+        elif not isinstance(entity_descriptions, dict):
+            raise TypeError(
+                "entity_descriptions harus berupa list atau dict."
+            )
+
+        # Validasi seluruh label memiliki deskripsi
+        missing_descriptions = [
+            label for label in entity_labels
+            if label not in entity_descriptions
+        ]
+
+        if missing_descriptions:
+            raise ValueError(
+                f"Deskripsi tidak ditemukan untuk: {missing_descriptions}"
+            )
+
         print("Train entity labels:", entity_labels)
         print("Train entity descriptions:", entity_descriptions)
     # -------------------------------------------------------------------------------------------------------------------------------------
@@ -347,78 +512,161 @@ if __name__ == '__main__':
     ###
 # ----------------------------------------------------------------------------------------------------------------------------------------
 
-    # tambahan
+# tambahan
     # BROADSCAN -> REFINE TRAINING
-    if args.mode not in ['tagger_multiclass', 'tagger_multiclass_filtered_classes']:
-        raise ValueError("Eksperimen menggunakan tagger_multiclass.")
+
+    # =====================================================
+    # ENTITY TYPES AND BROADSCAN GROUPS
+    # =====================================================
+
+    if entity_labels[0] != "NEG":
+        raise ValueError(
+            f"Label pertama harus NEG, ditemukan: {entity_labels[0]}"
+        )
 
     entity_types = [
         label for label in entity_labels
         if label != "NEG"
     ]
 
+    if len(entity_types) != 10:
+        raise ValueError(
+            f"HUMAID-NER harus memiliki 10 entity types. "
+            f"Ditemukan {len(entity_types)}: {entity_types}"
+        )
+
     broadscan_groups = [
         entity_types[i:i + 2]
         for i in range(0, len(entity_types), 2)
     ]
-    
+
+    if len(broadscan_groups) != 5:
+        raise ValueError(
+            f"Harus ada 5 BroadScan groups, "
+            f"ditemukan {len(broadscan_groups)}."
+        )
+
+    print("\n========== BROADSCAN CONFIGURATION ==========")
+    print("Entity types:", entity_types)
+    print("BroadScan groups:")
+
+    for i, group in enumerate(broadscan_groups):
+        print(f"Group {i + 1}: {group}")
         
     print("\n========== BROADSCAN CONFIGURATION ==========")
     print("Entity types:", entity_types)
     print("BroadScan groups:", broadscan_groups)
 
-    # LOAD MODEL
+    # LOAD MODEL AND RESUME STATE
+    resume_stage = "broadscan"
+    completed_group = 0
+    completed_epoch = 0
+
     if args.resume_from:
         resume_checkpoint = os.path.join(
             args.output_dir,
             args.resume_from
         )
-
-        checkpoint_file = os.path.join(
+        weight_file = os.path.join(
             resume_checkpoint,
             "pytorch_model.bin"
         )
+        state_file = os.path.join(
+            resume_checkpoint,
+            "training_state.pt"
+        )
 
-        if not os.path.isfile(checkpoint_file):
+        if not os.path.isfile(weight_file):
             raise FileNotFoundError(
-                f"Checkpoint tidak ditemukan: {checkpoint_file}"
+                f"Checkpoint model tidak ditemukan: {weight_file}"
             )
-
+        # Inisialisasi model dari checkpoint yang dipilih.
         args.checkpoint = args.resume_from
+        net = load_bert_model(args, len(entity_labels))
+        net.to(args.device)
+        # Buat optimizer.
+        optimizer = optim.AdamW(
+            net.parameters(),
+            lr=args.lr,
+            eps=args.adam_epsilon
+        )
 
-        print(f"\n========== RESUMING FROM {args.resume_from} ==========")
-        print("Loading checkpoint:", checkpoint_file)
+        if os.path.isfile(state_file):
+            # CHECKPOINT BARU: pulihkan model, optimizer, dan posisi training.
+            try:
+                training_state = torch.load(
+                    state_file,
+                    map_location=args.device,
+                    weights_only=False
+                )
+            except TypeError:
+                # Kompatibilitas dengan versi PyTorch lama.
+                training_state = torch.load(
+                    state_file,
+                    map_location=args.device
+                )
 
-        if not args.resume_from.startswith("broadscan_group_"):
-            raise ValueError(
-                "Format checkpoint harus broadscan_group_N"
+            net.load_state_dict(training_state["model_state_dict"])
+            optimizer.load_state_dict(
+                training_state["optimizer_state_dict"]
+            )
+            resume_stage = training_state["stage"]
+            completed_group = training_state["completed_group"]
+            completed_epoch = training_state["completed_epoch"]
+
+            print("\nCheckpoint training berhasil dipulihkan.")
+            print(f"Stage            : {resume_stage}")
+            print(f"Completed group  : {completed_group}")
+            print(f"Completed epoch  : {completed_epoch}")
+        else:
+            checkpoint_name = os.path.basename(
+                os.path.normpath(args.resume_from)
             )
 
-        try:
-            completed_group = int(args.resume_from.split("_")[-1])
-        except ValueError:
-            raise ValueError("Nomor BroadScan checkpoint tidak valid.")
+            if checkpoint_name.startswith("broadscan_group_"):
+                completed_group = int(
+                    checkpoint_name.split("_")[-1]
+                )
 
-        if not 1 <= completed_group <= len(broadscan_groups):
-            raise ValueError("Nomor BroadScan checkpoint di luar rentang.")
+                if not 1 <= completed_group <= len(broadscan_groups):
+                    raise ValueError(
+                        f"Nomor BroadScan group tidak valid: {completed_group}"
+                    )
 
-        net = load_bert_model(args, len(entity_labels))
+                if completed_group == len(broadscan_groups):
+                    resume_stage = "refine"
+                    completed_epoch = 0
+                else:
+                    resume_stage = "broadscan"
+                    completed_epoch = 0
+
+            else:
+                raise ValueError(
+                    "Checkpoint lama tanpa training_state.pt hanya "
+                    "bisa dikenali otomatis jika namanya "
+                    "broadscan_group_N."
+                )
+
+            print("\nCheckpoint lama berhasil dimuat.")
+            print("Bobot model dipulihkan.")
+            print("State optimizer tidak tersedia; Adam dimulai ulang.")
+            print(f"Stage berikutnya   : {resume_stage}")
+            print(f"Group selesai      : {completed_group}")
 
     else:
-        print("\n========== STARTING BROADSCAN FROM BASE MODEL ==========")
-
-        args.checkpoint = "base_model"
+        # Training baru dari awal.
         net = load_bert_model(args, len(entity_labels))
-
-        completed_group = 0
-
-    optimizer = optim.Adam(net.parameters(), lr=args.lr)
-
+        net.to(args.device)
+        optimizer = optim.AdamW(
+            net.parameters(),
+            lr=args.lr,
+            eps=args.adam_epsilon
+        )
 
     # BROADSCAN
     for group_idx, active_labels in enumerate(broadscan_groups):
         # Lewati group yang sudah selesai
-        if group_idx < completed_group:
+        if resume_stage == "refine" or group_idx < completed_group:
             print(f"Skipping BroadScan Group {group_idx + 1}")
             continue
         print(
@@ -434,10 +682,18 @@ if __name__ == '__main__':
             sentences=data_train,
             entity_labels=entity_labels,
             entity_descriptions=entity_descriptions,
-            remove_negatives=False,
+            remove_negatives=True,
             active_entity_labels=active_labels
         )
+
+        if len(stage_dataset) == 0:
+            raise ValueError(
+                f"BroadScan Group {group_idx + 1} menghasilkan dataset kosong."
+            )
+
         print("BroadScan dataset size:", len(stage_dataset))
+        print("Active entity labels:", active_labels)
+        print("Mask probability:", args.mask_probability)
 
         stage_sampler = RandomSampler(stage_dataset)
         stage_processor = BatchProcessor(
@@ -452,13 +708,26 @@ if __name__ == '__main__':
             collate_fn=stage_processor.collator
         )
 
-        train(group_idx, stage_dataloader, stage_processor)
+        train(
+            group_idx,
+            stage_dataloader,
+            stage_processor,
+            expected_num_classes=1 + len(active_labels)
+        )
         checkpoint_path = os.path.join(
             args.output_dir,
             f"broadscan_group_{group_idx + 1}"
         )
 
-        save(net, checkpoint_path, stage_dataset.tokenizer)
+        save(
+            model=net,
+            optimizer=optimizer,
+            path=checkpoint_path,
+            tokenizer=stage_dataset.tokenizer,
+            stage="broadscan",
+            completed_group=group_idx + 1,
+            completed_epoch=0
+        )
         print("BroadScan checkpoint saved:", checkpoint_path)
 
 
@@ -466,18 +735,23 @@ if __name__ == '__main__':
     print("\n========== REFINE ==========")
 
     args.mask_probability = args.refine_mask_probability
-
+    
     refine_dataset = EntityRecognitionMultiClassDataset(
         args=args,
         split='train',
         sentences=data_train,
         entity_labels=entity_labels,
         entity_descriptions=entity_descriptions,
-        remove_negatives=False,
+        remove_negatives=True,
         active_entity_labels=entity_types
     )
 
+    if len(refine_dataset) == 0:
+        raise ValueError("Refine dataset kosong.")
+
     print("Refine dataset size:", len(refine_dataset))
+    print("Active entity labels:", entity_types)
+    print("Mask probability:", args.mask_probability)
 
     refine_sampler = RandomSampler(refine_dataset)
 
@@ -495,28 +769,60 @@ if __name__ == '__main__':
     )
 
     refine_epochs = 2
+    # Jika resume dari Refine, lanjutkan setelah epoch yang selesai.
+    # Jika bukan, mulai dari epoch pertama.
+    start_refine_epoch = (
+        completed_epoch if resume_stage == "refine" else 0
+    )
 
-    for epoch in range(refine_epochs):
+    for epoch in range(start_refine_epoch, refine_epochs):
         print(f"\n--- Refine Epoch {epoch + 1}/{refine_epochs} ---")
 
         train(
             len(broadscan_groups) + epoch,
             refine_dataloader,
-            refine_processor
+            refine_processor,
+            expected_num_classes=1 + len(entity_types)
         )
 
         checkpoint_path = os.path.join(
             args.output_dir,
-            "final"
+            f"refine_epoch_{epoch + 1}"
         )
 
-        save(net, checkpoint_path, refine_dataset.tokenizer)
+        save(
+            model=net,
+            optimizer=optimizer,
+            path=checkpoint_path,
+            tokenizer=refine_dataset.tokenizer,
+            stage="refine",
+            completed_group=len(broadscan_groups),
+            completed_epoch=epoch + 1
+        )
 
         print("Refine checkpoint saved:", checkpoint_path)
 
+    # =====================================================
+    # SAVE FINAL CHECKPOINT
+    # =====================================================
+    final_path = os.path.join(
+        args.output_dir,
+        "final"
+    )
+
+    save(
+        model=net,
+        optimizer=optimizer,
+        path=final_path,
+        tokenizer=refine_dataset.tokenizer,
+        stage="completed",
+        completed_group=len(broadscan_groups),
+        completed_epoch=refine_epochs
+    )
+
     print("\n========== TRAINING COMPLETED ==========")
-    print("Final model:", os.path.join(args.output_dir, "final"))
-    # -------------------------------------------------------------------------------------------------------------------------
+    print("Final model saved:", final_path)
+# -------------------------------------------------------------------------------------------------------------------------
     
     # ini di-comment, mengikuti entity labels
     # print("Train data size", len(data_train))

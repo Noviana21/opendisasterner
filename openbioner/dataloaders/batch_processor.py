@@ -15,7 +15,12 @@ class BatchProcessor(object):
         self.model = model
         self.dataset = dataset
         self.model_type = args.model_type
-        self.device = device
+        # ini di-comment
+        # self.device = device
+        # ------------------------------------------
+        # tambahan
+        self.device = args.device
+        # ------------------------------------------
         self.model_groups = {
                 'tagger_mrc': ['BertTaggerMRC'],
                 'tagger' : ["BertTagger", "BertTaggerFewShot", "BertTaggerCRFFewShot"],
@@ -216,7 +221,20 @@ class BatchProcessor(object):
                 padded_bert_masks = []
                 padded_bert_segments = []
 
-                padding_label = [0] * (max_sep_index - len(label_ids[i]))
+                # ini di-comment
+                # padding_label = [0] * (max_sep_index - len(label_ids[i]))
+                # -----------------------------------------------------------------
+                # tambahan
+                if len(label_ids[i]) != sep_index[i]:
+                    raise ValueError(
+                        f"Panjang label tidak sesuai dengan sep_index "
+                        f"pada sample {i}: "
+                        f"label={len(label_ids[i])}, "
+                        f"sep_index={sep_index[i]}"
+                    )
+
+                padding_label = [-100] * (max_sep_index - len(label_ids[i]))
+                # -----------------------------------------------------------------
                 for j in range(len(input_ids_lists[i])):
                     padding = [0] * (longest_sent - len(input_ids_lists[i][j]))
                     padded_bert_tokens.append(input_ids_lists[i][j] + padding)

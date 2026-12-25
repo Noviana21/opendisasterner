@@ -1,0 +1,6 @@
+{
+    "best_trial": 2,
+    "best_seed": 123,
+    "test_accuracy": 0.951654490760636,
+    "test_macro_f1": 0.9417105183263491
+}

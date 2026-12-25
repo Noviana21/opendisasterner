@@ -670,6 +670,19 @@ def parse_arguments():
                        help="HuggingFace model ID")
     parser.add_argument('--model_type', type=str, default="BertTaggerMultiClass",
                        help="Specific model class")
+    # tambahan
+    parser.add_argument(
+        '--backbone',
+        type=str,
+        choices=[
+            'bertweet',
+            'crisistransformer',
+            'crisisbert'
+        ],
+        default='bertweet',
+        help='Select one backbone for Cross-Encoder'
+    )
+    # -----------------------------------------------------------------------------------------
     
     # Training hyperparameters
     parser.add_argument('--max_description_length', type=int, default=150,

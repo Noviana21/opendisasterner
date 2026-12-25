@@ -1,0 +1,237 @@
+{
+    "2012_colorado_wildfires": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "f1-score": 0.9836065573770492,
+        "support": 60.0
+    },
+    "2012_costa_rica_earthquake": {
+        "precision": 0.9859154929577465,
+        "recall": 0.9859154929577465,
+        "f1-score": 0.9859154929577465,
+        "support": 71.0
+    },
+    "2012_guatemala_earthquake": {
+        "precision": 0.9807692307692307,
+        "recall": 0.9807692307692307,
+        "f1-score": 0.9807692307692307,
+        "support": 52.0
+    },
+    "2012_italy_earthquakes": {
+        "precision": 0.9803921568627451,
+        "recall": 1.0,
+        "f1-score": 0.9900990099009901,
+        "support": 50.0
+    },
+    "2012_philipinnes_floods": {
+        "precision": 0.8448275862068966,
+        "recall": 0.98,
+        "f1-score": 0.9074074074074074,
+        "support": 50.0
+    },
+    "2012_sandy_hurricane": {
+        "precision": 0.9372937293729373,
+        "recall": 0.9250814332247557,
+        "f1-score": 0.9311475409836065,
+        "support": 307.0
+    },
+    "2012_typhoon_pablo": {
+        "precision": 0.9803921568627451,
+        "recall": 1.0,
+        "f1-score": 0.9900990099009901,
+        "support": 50.0
+    },
+    "2012_venezuela_refinery": {
+        "precision": 0.9803921568627451,
+        "recall": 1.0,
+        "f1-score": 0.9900990099009901,
+        "support": 50.0
+    },
+    "2013_alberta_floods": {
+        "precision": 0.9680511182108626,
+        "recall": 0.9774193548387097,
+        "f1-score": 0.9727126805778491,
+        "support": 310.0
+    },
+    "2013_australia_bushfire": {
+        "precision": 1.0,
+        "recall": 0.9833333333333333,
+        "f1-score": 0.9915966386554622,
+        "support": 60.0
+    },
+    "2013_bohol_earthquake": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_boston_bombings": {
+        "precision": 0.9570552147239264,
+        "recall": 0.9369369369369369,
+        "f1-score": 0.9468892261001517,
+        "support": 333.0
+    },
+    "2013_brazil_nightclub_fire": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_colorado_floods": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_glasgow_helicopter_crash": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 55.0
+    },
+    "2013_la_airport_shootings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 51.0
+    },
+    "2013_lac_megantic_train_crash": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_manila_floods": {
+        "precision": 0.975609756097561,
+        "recall": 0.8,
+        "f1-score": 0.8791208791208791,
+        "support": 50.0
+    },
+    "2013_ny_train_crash": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_oklahoma_tornado": {
+        "precision": 0.855072463768116,
+        "recall": 0.9752066115702479,
+        "f1-score": 0.9111969111969112,
+        "support": 242.0
+    },
+    "2013_queensland_floods": {
+        "precision": 0.9754601226993865,
+        "recall": 0.9607250755287009,
+        "f1-score": 0.9680365296803652,
+        "support": 331.0
+    },
+    "2013_russia_meteor": {
+        "precision": 0.9863013698630136,
+        "recall": 1.0,
+        "f1-score": 0.993103448275862,
+        "support": 72.0
+    },
+    "2013_sardinia_floods": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_savar_building_collapse": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 63.0
+    },
+    "2013_singapore_haze": {
+        "precision": 0.9803921568627451,
+        "recall": 1.0,
+        "f1-score": 0.9900990099009901,
+        "support": 50.0
+    },
+    "2013_spain_train_crash": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 50.0
+    },
+    "2013_typhoon_yolanda": {
+        "precision": 1.0,
+        "recall": 0.9807692307692307,
+        "f1-score": 0.9902912621359223,
+        "support": 52.0
+    },
+    "2013_west_texas_explosion": {
+        "precision": 0.9774193548387097,
+        "recall": 0.9680511182108626,
+        "f1-score": 0.9727126805778491,
+        "support": 313.0
+    },
+    "charliehebdo": {
+        "precision": 0.8709677419354839,
+        "recall": 0.8709677419354839,
+        "f1-score": 0.8709677419354839,
+        "support": 62.0
+    },
+    "ebola-essien": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+    },
+    "ferguson": {
+        "precision": 0.9473684210526315,
+        "recall": 0.8852459016393442,
+        "f1-score": 0.9152542372881356,
+        "support": 61.0
+    },
+    "germanwings-crash": {
+        "precision": 0.6190476190476191,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.7222222222222222,
+        "support": 15.0
+    },
+    "off-topic": {
+        "precision": 0.944403803950256,
+        "recall": 0.9348298334540188,
+        "f1-score": 0.9395924308588064,
+        "support": 1381.0
+    },
+    "ottawashooting": {
+        "precision": 0.7755102040816326,
+        "recall": 0.9047619047619048,
+        "f1-score": 0.8351648351648352,
+        "support": 42.0
+    },
+    "prince-toronto": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1-score": 0.6666666666666666,
+        "support": 5.0
+    },
+    "putinmissing": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6666666666666666,
+        "support": 3.0
+    },
+    "sydneysiege": {
+        "precision": 1.0,
+        "recall": 0.7419354838709677,
+        "f1-score": 0.8518518518518519,
+        "support": 62.0
+    },
+    "accuracy": 0.951654490760636,
+    "macro avg": {
+        "precision": 0.943433796193987,
+        "recall": 0.9439265410036434,
+        "f1-score": 0.9417105183263491,
+        "support": 4654.0
+    },
+    "weighted avg": {
+        "precision": 0.9533902634334813,
+        "recall": 0.951654490760636,
+        "f1-score": 0.9517467153484435,
+        "support": 4654.0
+    }
+}

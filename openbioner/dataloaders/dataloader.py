@@ -18,9 +18,62 @@ from transformers import BertTokenizer
 
 # tambahan
 from transformers import AutoTokenizer
+from openbioner.backbones.factory import load_backbone_tokenizer
 # ------------------------------------------------------------------------
 
 logger = logging.getLogger(__name__)
+
+
+# tambahan
+def build_pair_inputs(tokenizer, premise_ids, hypothesis_ids):
+    cls_id = tokenizer.cls_token_id
+    sep_id = tokenizer.sep_token_id
+
+    if cls_id is None or sep_id is None:
+        raise ValueError(
+            "Tokenizer harus memiliki CLS/BOS dan SEP/EOS token ID."
+        )
+    num_special_tokens = tokenizer.num_special_tokens_to_add(pair=True)
+
+    if num_special_tokens == 3:
+        # BERT / CrisisBERT:
+        # [CLS] premise [SEP] hypothesis [SEP]
+        input_ids = (
+            [cls_id]
+            + premise_ids
+            + [sep_id]
+            + hypothesis_ids
+            + [sep_id]
+        )
+        segment_ids = (
+            [0] * (len(premise_ids) + 2)
+            + [1] * (len(hypothesis_ids) + 1)
+        )
+    elif num_special_tokens == 4:
+        # RoBERTa / CrisisTransformer / BERTweet:
+        # <s> premise </s></s> hypothesis </s>
+        input_ids = (
+            [cls_id]
+            + premise_ids
+            + [sep_id, sep_id]
+            + hypothesis_ids
+            + [sep_id]
+        )
+        segment_ids = [0] * len(input_ids)
+    else:
+        raise ValueError(
+            f"Format pasangan tokenizer tidak dikenali: "
+            f"{num_special_tokens} special tokens."
+        )
+    # Backbone yang tidak menggunakan token_type_ids
+    # tetap menerima segment_ids nol sebagai placeholder.
+    if "token_type_ids" not in tokenizer.model_input_names:
+        segment_ids = [0] * len(input_ids)
+    if len(input_ids) != len(segment_ids):
+        raise ValueError("Panjang input_ids dan segment_ids tidak cocok.")
+
+    return input_ids, segment_ids
+#----------------------------------------------------------------------------------
 
 
 class InputFeaturesBaseline(object):
@@ -185,17 +238,8 @@ class EntityRecognitionMultiClassDataset(Dataset):
         
 # tambahan, tokenizer mengikuti backbone yang dipilih
         if args.model == 'transformer':
-            self.tokenizer_name = args.model_id
-
-            if self.tokenizer_name == 'vinai/bertweet-base':
-                self.tokenizer = AutoTokenizer.from_pretrained(
-                    self.tokenizer_name,
-                    normalization=True
-                )
-            else:
-                self.tokenizer = AutoTokenizer.from_pretrained(
-                    self.tokenizer_name
-                )
+            self.tokenizer_name = args.backbone
+            self.tokenizer = load_backbone_tokenizer(args.backbone)
 
             self.mask_entity_partially = args.mask_entity_partially
             self.entity_descriptions = entity_descriptions
@@ -225,8 +269,8 @@ class EntityRecognitionMultiClassDataset(Dataset):
         if self.model == 'transformer':
             return "_".join(
                 [self.dataset, self.split, self.mode, self.model, self.tokenizer_name, self.description_mode,
-                 str(self.max_description_length), str(self.max_seq_length), str(self.mask_entity_partially),
-                 str(self.mask_probability), str(self.only_keep_relevant_classes)])
+                str(self.max_description_length), str(self.max_seq_length), str(self.mask_entity_partially),
+                str(self.mask_probability), str(self.only_keep_relevant_classes)])
 
     def process_text(self, sentences, entity_labels, entity_descriptions):
         logger.info("Dataloader file {}".format(self.get_name()))
@@ -241,16 +285,30 @@ class EntityRecognitionMultiClassDataset(Dataset):
             features = []
 
             # tambahan
-            # BERTweet
+            if "NEG" not in entity_descriptions:
+                raise ValueError("Deskripsi NEG tidak ditemukan dalam entity_descriptions.")
+
+            descriptions_for_current_stage = [
+                entity_descriptions["NEG"]
+            ] + [
+                entity_descriptions[label]
+                for label in self.active_entity_labels
+            ]
+
             max_description_tokens = max(
-                len(self.tokenizer.tokenize(description)[:self.max_description_length])
-                for description in entity_descriptions
+                len(
+                    self.tokenizer.tokenize(description)[
+                        :self.max_description_length
+                    ]
+                )
+                for description in descriptions_for_current_stage
             )
             # Format input
-            # <s> premise </s></s> description </s>
-            # Empat token khusus: <s>, </s>, </s>, </s>
+            num_special_tokens = self.tokenizer.num_special_tokens_to_add(pair=True)
             max_premise_tokens = (
-                self.max_seq_length - max_description_tokens - 4
+                self.max_seq_length
+                - max_description_tokens
+                - num_special_tokens
             )
             if max_premise_tokens <= 0:
                 raise ValueError(
@@ -262,23 +320,108 @@ class EntityRecognitionMultiClassDataset(Dataset):
             # ---------------------------------------------------------------------------------------------------
 
             for i, sentence in enumerate(tqdm(sentences[:self.limit], desc="Sentence loop")):
+
+                # tambahan
+                # Progressive entity sampling:
+                has_active_entity = any(
+                    len(word.type.split("-", 1)) == 2
+                    and word.type.split("-", 1)[1] in self.active_entity_labels
+                    for word in sentence
+                )
+
+                if self.remove_negatives and not has_active_entity:
+                    continue
+                # ----------------------------------------------------------------
                 tokenized_text_list = []
                 segment_ids_list = []
                 input_ids_list = []
                 input_mask_list = []
-                break_it = False
-                do_mask = random()
+                # ini di-comment
+                # do_mask = random()
+                # --------------------------------------------------------------
                 mask_prob = self.mask_probability
-                for k, description in enumerate(entity_descriptions):
-                    # ini di--comment
+
+                # tambahan
+                candidate_descriptions = {
+                    entity_type: entity_descriptions[entity_type]
+                    for entity_type in self.active_entity_labels
+                    if entity_type in entity_descriptions
+                }
+
+                missing_descriptions = [
+                    entity_type
+                    for entity_type in self.active_entity_labels
+                    if entity_type not in entity_descriptions
+                ]
+
+                if missing_descriptions:
+                    raise ValueError(
+                        f"Deskripsi tidak ditemukan untuk entity types: "
+                        f"{missing_descriptions}"
+                    )
+
+                if not candidate_descriptions:
+                    raise ValueError(
+                        f"Tidak ada deskripsi untuk active_entity_labels: "
+                        f"{self.active_entity_labels}"
+                    )
+
+                # INPUT NEG: pasangan sentence + NEG description
+                neg_description = entity_descriptions["NEG"]
+
+                neg_hypothesis = self.tokenizer.tokenize(neg_description)
+                neg_hypothesis = neg_hypothesis[:self.max_description_length]
+
+                # Premise NEG tidak dimasking
+                neg_premise = []
+                for word in sentence:
+                    neg_premise.extend(self.tokenizer.tokenize(word.word))
+
+                neg_premise = neg_premise[:max_premise_tokens]
+
+                cls_token = self.tokenizer.cls_token
+                sep_token = self.tokenizer.sep_token
+
+                neg_tokens = (
+                    [cls_token]
+                    + neg_premise
+                    + [sep_token, sep_token]
+                    + neg_hypothesis
+                    + [sep_token]
+                )
+
+                neg_premise_ids = self.tokenizer.convert_tokens_to_ids(neg_premise)
+                neg_hypothesis_ids = self.tokenizer.convert_tokens_to_ids(neg_hypothesis)
+
+                neg_input_ids, neg_segment_ids = build_pair_inputs(
+                    self.tokenizer,
+                    neg_premise_ids,
+                    neg_hypothesis_ids
+                )
+                neg_tokens = self.tokenizer.convert_ids_to_tokens(neg_input_ids)
+                neg_input_mask = [1] * len(neg_input_ids)
+
+                if len(neg_segment_ids) != len(neg_input_ids):
+                    raise ValueError(
+                        f"Panjang token_type_ids NEG tidak cocok: "
+                        f"{len(neg_segment_ids)} != {len(neg_input_ids)}"
+                    )
+
+                tokenized_text_list.append(neg_tokens)
+                input_ids_list.append(neg_input_ids)
+                segment_ids_list.append(neg_segment_ids)
+                input_mask_list.append(neg_input_mask)
+                # -----------------------------------------------------------------------------------
+
+                for candidate_entity_type, description in candidate_descriptions.items():
+                # ini di--comment
+                # for candidate_entity_type, description in entity_descriptions.items():
                     # premise = self.tokenizer.tokenize(' '.join(w.word for w in sentence))
-                    # ----------------------------------------------------------------------------------------
-                    premise = []
-                    text_labels = []
-                    text_labels_b = []
-                    for word in sentence:
-                        tok = self.tokenizer.tokenize(word.word)
-                        # ini di-comment
+                    # premise = []
+                    # text_labels = []
+                    # text_labels_b = []
+                    # for word in sentence:
+                    #     tok = self.tokenizer.tokenize(word.word)
                         # premise += ["[unused1]"] * len(tok) if (
                         #             len(word.type.split('-')) > 1 and word.type.split('-')[1] in entity_labels[
                         #         k] and self.mask_entity_partially and do_mask > mask_prob and self.split == 'train') else tok
@@ -289,47 +432,112 @@ class EntityRecognitionMultiClassDataset(Dataset):
                         #                                                               1] in entity_labels else [
                         #                                                                                            "NEG"] * len(
                         #     tok)
-                        # ---------------------------------------------------------------------------------------
+                # ---------------------------------------------------------------------------------------
 
-                        # tambahan
-                        premise += [self.tokenizer.mask_token] * len(tok) if (
-                            len(word.type.split('-')) > 1
+                    # tambahan
+                    premise = []
+                    text_labels = []
+                    text_labels_b = []
+
+                    current_entity_type = None
+                    mask_current_mention = False
+
+                    for word in sentence:
+                        tok = self.tokenizer.tokenize(word.word)
+
+                        # Membaca label BIO
+                        if word.type == "O":
+                            bio_tag = "O"
+                            entity_type = None
+                        else:
+                            tag_parts = word.type.split("-", 1)
+
+                            if len(tag_parts) != 2 or tag_parts[0] not in ("B", "I"):
+                                raise ValueError(f"Label BIO tidak valid: {word.type}")
+
+                            bio_tag, entity_type = tag_parts
+
+                        # Awal entity mention baru
+                        if bio_tag == "B":
+                            current_entity_type = entity_type
+
+                            mask_current_mention = (
+                                self.mask_entity_partially
+                                and self.split == "train"
+                                and entity_type == candidate_entity_type
+                                and entity_type in self.active_entity_labels
+                                and random() < mask_prob
+                            )
+
+                        # Token lanjutan dari mention yang sama
+                        elif bio_tag == "I":
+                            if entity_type != current_entity_type:
+                                current_entity_type = entity_type
+
+                                mask_current_mention = (
+                                    self.mask_entity_partially
+                                    and self.split == "train"
+                                    and entity_type == candidate_entity_type
+                                    and entity_type in self.active_entity_labels
+                                    and random() < mask_prob
+                                )
+
+                        # Token di luar entitas
+                        else:
+                            current_entity_type = None
+                            mask_current_mention = False
+
+                        # Masking seluruh subtoken dalam satu mention
+                        if mask_current_mention:
+                            premise += [self.tokenizer.mask_token] * len(tok)
+                        else:
+                            premise += tok
+
+                        # Label BIO
+                        if entity_type in entity_labels and bio_tag in ("B", "I"):
+                            text_labels += [word.type] * len(tok)
+                        else:
+                            text_labels += ["O"] * len(tok)
+
+                        # Label multiclass
+                        if entity_type in entity_labels and bio_tag in ("B", "I"):
+                            text_labels_b += [entity_type] * len(tok)
+                        else:
+                            text_labels_b += ["NEG"] * len(tok)
+                    # ----------------------------------------------------------
+
                             # ini di-comment
                             # and word.type.split('-')[1] == entity_labels[k]
                             # and self.mask_entity_partially
                             # and do_mask > mask_prob
                             # and self.split == 'train'
                             # ----------------------------------------------------------
-                            # tambahan
-                            and word.type.split('-')[1] == entity_labels[k]
-                            and entity_labels[k] in self.active_entity_labels
-                            and self.mask_entity_partially
-                            and do_mask < mask_prob
-                            and self.split == 'train'
-                            # ----------------------------------------------------------
-                        ) else tok
+                        # ini di-comment
+                        # ) else tok
 
-                        text_labels += [word.type] * len(tok) if (
-                            len(word.type.split('-')) == 1
-                            or word.type.split('-')[1] in entity_labels
-                        ) else ["O"] * len(tok)
+                        # text_labels += [word.type] * len(tok) if (
+                        #     len(word.type.split('-')) == 1
+                        #     or word.type.split('-')[1] in entity_labels
+                        # ) else ["O"] * len(tok)
 
-                        text_labels_b += [
-                            word.type.split('B-')[1]
-                        ] * len(tok) if (
-                            len(word.type.split('B-')) > 1
-                            and word.type.split('B-')[1] in entity_labels
-                        ) else ["NEG"] * len(tok)
+                        # text_labels_b += [
+                        #     word.type.split('B-')[1]
+                        # ] * len(tok) if (
+                        #     len(word.type.split('B-')) > 1
+                        #     and word.type.split('B-')[1] in entity_labels
+                        # ) else ["NEG"] * len(tok)
+                        # ------------------------------------------------------------------------------------- 
                         # -------------------------------------------------------------------------------------
 
-                    if 'B-' + entity_labels[k] not in text_labels and self.only_keep_relevant_classes:
-                        continue
+                    # ini di-comment
+                    # if 'B-' + entity_labels[k] not in text_labels and self.only_keep_relevant_classes:
+                    #     continue    
 
-                    if self.remove_negatives and set(text_labels) == set(["O"]):
-                        break_it = True
-                        break
+                    # if self.remove_negatives and set(text_labels) == set(["O"]):
+                    #     break_it = True
+                    #     break
+                    # -----------------------------------------------------------------------------------------
                     # text_labels = [label.split("-")[1]  if len(label.split("-")) > 1 else label for label in text_labels] if not self.add_iob else text_labels
-                    
                     
                     # hypothesis = self.tokenizer.tokenize(description)
                     # diff_descr = len(hypothesis) - self.max_description_length
@@ -358,19 +566,26 @@ class EntityRecognitionMultiClassDataset(Dataset):
                     # ind_split = tokenized_text.index("[SEP]")
                     # ------------------------------------------------------------------------------------
                     # tambahan
-                    # Potong premise menggunakan batas yang sama untuk semua descriptions.
+                    # Potong premise sesuai batas panjang yang sudah dihitung.
                     premise = premise[:max_premise_tokens]
-                    tokenized_text = (
-                        [cls_token]
-                        + premise
-                        + [sep_token, sep_token]
-                        + hypothesis_truncated
-                        + [sep_token]
+                    premise_ids = self.tokenizer.convert_tokens_to_ids(premise)
+                    hypothesis_ids = self.tokenizer.convert_tokens_to_ids(
+                        hypothesis_truncated
                     )
-                    # Satu pasangan sentence-description untuk setiap entity description.
-                    input_ids = self.tokenizer.convert_tokens_to_ids(tokenized_text)
-                    segment_ids = [0] * len(input_ids)
+                    input_ids, segment_ids = build_pair_inputs(
+                        self.tokenizer,
+                        premise_ids,
+                        hypothesis_ids
+                    )
+                    tokenized_text = self.tokenizer.convert_ids_to_tokens(input_ids)
                     input_mask = [1] * len(input_ids)
+
+                    if len(segment_ids) != len(input_ids):
+                        raise ValueError(
+                            f"Panjang token_type_ids tidak cocok pada sentence {i}, "
+                            f"entity {candidate_entity_type}: "
+                            f"{len(segment_ids)} != {len(input_ids)}"
+                        )
                     assert len(input_ids) <= self.max_seq_length
                     assert len(input_ids) == len(segment_ids)
                     assert len(input_ids) == len(input_mask)
@@ -401,18 +616,21 @@ class EntityRecognitionMultiClassDataset(Dataset):
                     # ------------------------------------------------------------------------------------
 
                 # tambahan
-                if not break_it and len(input_ids_list) != len(entity_descriptions):
+                expected_input_count = 1 + len(candidate_descriptions)
+                if len(input_ids_list) != expected_input_count:
                     raise ValueError(
-                        f"Jumlah pasangan tidak sesuai pada sentence {i}: "
-                        f"{len(input_ids_list)} pasangan, "
-                        f"seharusnya {len(entity_descriptions)}"
+                        f"Jumlah input tidak sesuai pada sentence {i}: "
+                        f"{len(input_ids_list)} input, "
+                        f"seharusnya {expected_input_count} "
+                        f"(1 pasangan NEG + {len(candidate_descriptions)} pasangan positif)"
                     )
                 # ----------------------------------------------------------------------------------------
 
-                if self.remove_negatives and break_it:
-                    continue
+                # # ini di-comment
 
-                # ini di-comment
+                # if self.remove_negatives and break_it:
+                #     continue
+
                 # text_labels = ["NEG"]
                 # for word in sentence:
                 #     tok = self.tokenizer.tokenize(word.word)
@@ -442,29 +660,65 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 # --------------------------------------------------------------------------------------------------------
                 # tambahan
                 text_labels = text_labels[:max_premise_tokens + 1]
-                text_labels_ids = [
-                    entity_labels.index(label)
-                    for label in text_labels
-                ]
-                label_dict = {
-                    x: entity_labels[x]
-                    for x in set(text_labels_ids)
+                # Pemetaan label lokal sesuai urutan kandidat aktif.
+                # Indeks 0 selalu NEG.
+                local_label_to_id = {
+                    "NEG": 0
                 }
-                # --------------------------------------------------------------------------------------------------------
+                for local_idx, entity_type in enumerate(
+                    candidate_descriptions.keys(),
+                    start=1
+                ):
+                    local_label_to_id[entity_type] = local_idx
+                # Pastikan seluruh kandidat memiliki label global yang valid.
+                for entity_type in candidate_descriptions:
+                    if entity_type not in entity_labels:
+                        raise ValueError(
+                            f"Entity type tidak ditemukan dalam entity_labels: {entity_type}"
+                        )
+                # Konversi label token ke indeks lokal.
+                text_labels_ids = []
 
-                # tambahan
-                print("Jumlah token premise:", len(premise))
-                print("Jumlah label:", len(text_labels))
-                print("Jumlah token + CLS:", len(premise) + 1)
-                print("Contoh token:", premise[:15])
-                print("Contoh label:", text_labels[:15])
-                # ----------------------------------------------------------------------------
+                for label in text_labels:
+                    if label not in local_label_to_id:
+                        raise ValueError(
+                            f"Label '{label}' tidak ditemukan dalam pemetaan lokal: "
+                            f"{local_label_to_id}"
+                        )
+                    text_labels_ids.append(local_label_to_id[label])
+                label_dict = {
+                    idx: label
+                    for label, idx in local_label_to_id.items()
+                    if idx in set(text_labels_ids)
+                }
+                # -------------------------------------------------------------------------------------------------------
 
                 # ini di-comment
                 # sep_index = tokenized_text_list[0].index("[SEP]")
                 # ------------------------------------------------------------------------------------
                 # tambahan
                 sep_index = tokenized_text_list[0].index(sep_token)
+
+                if len(text_labels) != sep_index:
+                    raise ValueError(
+                        f"Label-token tidak sejajar pada sentence {i}: "
+                        f"jumlah label={len(text_labels)}, sep_index={sep_index}"
+                    )
+
+                # Semua deskripsi harus memiliki batas premise yang sama.
+                for j, ids in enumerate(input_ids_list):
+                    current_sep_index = tokenized_text_list[j].index(sep_token)
+
+                    if current_sep_index != sep_index:
+                        raise ValueError(
+                            f"sep_index berbeda pada sentence {i}, description {j}: "
+                            f"{current_sep_index} != {sep_index}"
+                        )
+
+                    if len(ids) > self.max_seq_length:
+                        raise ValueError(
+                            f"Input melebihi max_seq_length pada sentence {i}, description {j}"
+                        )
                 # ------------------------------------------------------------------------------------
                 features.append(InputFeaturesMultiClass(text_list=tokenized_text_list, input_ids_list=input_ids_list,
                                                         input_mask_list=input_mask_list,
@@ -493,10 +747,26 @@ class EntityRecognitionMultiClassDataset(Dataset):
 
         #features = [features[0], features[1], features[2], features[4], features[8]]
 
+        # ini di-comment
+        # logger.info("Number samples: {}".format(len(features)))
+        # logger.info("Example features: {}".format(features[0]))
+        # print("Number samples: {}".format(len(features)))
+        # print("Example features: {}".format(features[0]))
+        # ----------------------------------------------------------------------------------------
+
+        # tambahan
         logger.info("Number samples: {}".format(len(features)))
+        print("Number samples:", len(features))
+
+        if not features:
+            raise ValueError(
+                f"Tidak ada fitur yang berhasil dibuat untuk split '{self.split}'. "
+                "Periksa sentences, entity_labels, dan remove_negatives."
+            )
+
         logger.info("Example features: {}".format(features[0]))
-        print("Number samples: {}".format(len(features)))
-        print("Example features: {}".format(features[0]))
+        print("Example features:", features[0])
+        # ----------------------------------------------------------------------------------------
 
         # ini di-comment
         # with open(os.path.join(self.output_dir, "processed_text_" + self.split + ".txt"), "w") as f:
@@ -577,16 +847,33 @@ class EntityRecognitionDataset(Dataset):
             features = []
 
             # tambahan
-            # BERTweet
+            if "NEG" not in entity_descriptions:
+                raise ValueError("Deskripsi NEG tidak ditemukan dalam entity_descriptions.")
+
+            descriptions_for_current_stage = [
+                entity_descriptions["NEG"]
+            ] + [
+                entity_descriptions[label]
+                for label in self.active_entity_labels
+            ]
+
             max_description_tokens = max(
-                len(self.tokenizer.tokenize(description)[:self.max_description_length])
-                for description in entity_descriptions
+                len(
+                    self.tokenizer.tokenize(description)[
+                        :self.max_description_length
+                    ]
+                )
+                for description in descriptions_for_current_stage
             )
             # Format input
             # <s> premise </s></s> description </s>
             # Empat token khusus: <s>, </s>, </s>, </s>
+            # Jumlah special tokens mengikuti format pasangan tokenizer.
+            num_special_tokens = self.tokenizer.num_special_tokens_to_add(pair=True)
             max_premise_tokens = (
-                self.max_seq_length - max_description_tokens - 4
+                self.max_seq_length
+                - max_description_tokens
+                - num_special_tokens
             )
             if max_premise_tokens <= 0:
                 raise ValueError(
