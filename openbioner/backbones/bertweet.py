@@ -24,6 +24,23 @@ def load_tokenizer():
         local_files_only=True
     )
 
+    merge_pairs = []
+
+    for line in (MODEL_PATH / "bpe.codes").read_text(
+        encoding="utf-8"
+    ).splitlines():
+        parts = line.split()
+        if not parts or parts[0].startswith("#"):
+            continue
+        if len(parts) not in (2, 3):
+            raise ValueError(f"Format BPE tidak valid: {line!r}")
+        merge_pairs.append(tuple(parts[:2]))
+
+    tokenizer.bpe_ranks = {
+        pair: rank for rank, pair in enumerate(merge_pairs)
+    }
+    tokenizer.cache.clear()
+
     return tokenizer
 
 

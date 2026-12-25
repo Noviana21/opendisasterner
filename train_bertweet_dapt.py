@@ -22,37 +22,40 @@ from tqdm.auto import tqdm
 # 1. KONFIGURASI
 # ============================================================
 
+# tambahan
+# Adaptasi parameter pretraining dari paper referensi DAPT.
+# ----------------------------------------
+
 MODEL_NAME = "vinai/bertweet-base"
 CORPUS_PATH = "data/processed/crisislext26_mlm.txt"
 
-# OUTPUT_DIR = "models/bertweet_dapt"
-OUTPUT_DIR = "models/bertweet_dapt_v2"
+OUTPUT_DIR = "models/bertweet_dapt_v3"
 CHECKPOINT_DIR = os.path.join(OUTPUT_DIR, "checkpoints")
 BEST_MODEL_DIR = os.path.join(OUTPUT_DIR, "best")
 
 SEED = 123
 
 MAX_LENGTH = 128
-MLM_PROBABILITY = 0.15
+MLM_PROBABILITY = 0.20
 
 BATCH_SIZE = 1
-GRADIENT_ACCUMULATION_STEPS = 16
+GRADIENT_ACCUMULATION_STEPS = 24
 
-# EPOCHS = 3
-# LEARNING_RATE = 5e-5
-# WEIGHT_DECAY = 0.01
-# WARMUP_RATIO = 0.06
-EPOCHS = 5
+EPOCHS = 10
+USE_EARLY_STOPPING = False
 EARLY_STOPPING_PATIENCE = 2
 MIN_DELTA = 0.0
 
 LEARNING_RATE = 5e-5
-WEIGHT_DECAY = 0.01
-WARMUP_RATIO = 0.06
+ADAM_BETAS = (0.9, 0.99)
+ADAM_EPSILON = 1e-8
+WEIGHT_DECAY = 0.0
+WARMUP_RATIO = 0.0
 
 VALIDATION_RATIO = 0.05
-
 NUM_WORKERS = 0
+
+# ----------------------------------------
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -257,50 +260,48 @@ def save_checkpoint(
 # 5. VALIDATION
 # ============================================================
 
+# tambahan
 def evaluate(model, dataloader, device):
+    was_training = model.training
+    cuda_devices = (
+        list(range(torch.cuda.device_count()))
+        if torch.cuda.is_available()
+        else []
+    )
 
-    torch.manual_seed(777)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(777)
+    try:
+        with torch.random.fork_rng(devices=cuda_devices):
+            torch.manual_seed(777)
 
-    model.eval()
+            if cuda_devices:
+                torch.cuda.manual_seed_all(777)
 
-    total_loss = 0.0
-    total_batches = 0
+            model.eval()
+            total_loss = 0.0
+            total_batches = 0
 
-    with torch.no_grad():
+            with torch.no_grad():
+                for batch in tqdm(
+                    dataloader,
+                    desc="Validation",
+                    leave=False,
+                ):
+                    batch = {
+                        key: value.to(device)
+                        for key, value in batch.items()
+                    }
 
-        for batch in tqdm(
-            dataloader,
-            desc="Validation",
-            leave=False,
-        ):
+                    outputs = model(**batch)
+                    total_loss += outputs.loss.item()
+                    total_batches += 1
 
-            batch = {
-                key: value.to(device)
-                for key, value in batch.items()
-            }
+            if total_batches == 0:
+                raise RuntimeError("Validation loader kosong.")
 
-            with torch.autocast(
-                device_type="cuda",
-                dtype=torch.float16,
-                # enabled=(device.type == "cuda"),
-                enabled=False
-            ):
+            return total_loss / total_batches
 
-                outputs = model(**batch)
-
-            loss = outputs.loss
-
-            total_loss += loss.item()
-            total_batches += 1
-
-    model.train()
-
-    if total_batches == 0:
-        raise RuntimeError("Validation loader kosong.")
-
-    return total_loss / total_batches
+    finally:
+        model.train(was_training)
 
 
 # ============================================================
@@ -330,7 +331,8 @@ def main():
     print("\n[1] Loading tokenizer...")
 
     tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_NAME
+        MODEL_NAME,
+        normalization=True,
     )
 
     # --------------------------------------------------------
@@ -339,7 +341,16 @@ def main():
 
     print("\n[2] Loading corpus...")
 
-    texts = load_corpus(CORPUS_PATH)
+    raw_texts = load_corpus(CORPUS_PATH)
+    texts = []
+    seen_normalized = set()
+
+    for text in raw_texts:
+        normalized = tokenizer.normalizeTweet(text)
+
+        if normalized and normalized not in seen_normalized:
+            seen_normalized.add(normalized)
+            texts.append(text)
 
     train_texts, validation_texts = split_dataset(texts)
 
@@ -415,6 +426,8 @@ def main():
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=LEARNING_RATE,
+        betas=ADAM_BETAS,
+        eps=ADAM_EPSILON,
         weight_decay=WEIGHT_DECAY,
         foreach=False,
     )
@@ -636,7 +649,10 @@ def main():
         # Early stopping check
         # --------------------------------------------------------
 
-        if epochs_without_improvement >= EARLY_STOPPING_PATIENCE:
+        if (
+            USE_EARLY_STOPPING
+            and epochs_without_improvement >= EARLY_STOPPING_PATIENCE
+        ):
 
             print("\nEarly stopping aktif.")
             print(
@@ -652,6 +668,15 @@ def main():
 
     report = {
         "model": MODEL_NAME,
+        "seed": SEED,
+        "normalization": True,
+        "adam_betas": list(ADAM_BETAS),
+        "adam_epsilon": ADAM_EPSILON,
+        "warmup_ratio": WARMUP_RATIO,
+        "early_stopping_enabled": USE_EARLY_STOPPING,
+        "raw_corpus_tweets": len(raw_texts),
+        "minimum_one_mlm_target_per_tweet": True,
+        "checkpoint_selection": "lowest_validation_mlm_loss",
         "dataset": "CrisisLexT26",
         "total_tweets": len(texts),
         "training_tweets": len(train_texts),
