@@ -4,6 +4,7 @@ import json
 import math
 import random
 import gc
+import shutil
 from datetime import datetime
 
 import numpy as np
@@ -26,7 +27,9 @@ from tqdm.auto import tqdm
 # Adaptasi parameter pretraining dari paper referensi DAPT.
 # ----------------------------------------
 
-MODEL_NAME = "vinai/bertweet-base"
+# MODEL_NAME = "vinai/bertweet-base"
+# tambahan: model awal lokal di KOMPUTER INI
+MODEL_NAME = "models/bertweet_base"
 CORPUS_PATH = "data/processed/crisislext26_mlm.txt"
 
 OUTPUT_DIR = "models/bertweet_dapt_v3"
@@ -218,6 +221,18 @@ def split_dataset(texts):
 # 4. CHECKPOINT
 # ============================================================
 
+# tambahan
+def save_tokenizer_preserving_bpe(tokenizer, directory):
+    source_bpe = os.path.abspath(tokenizer.merges_file)
+    target_bpe = os.path.abspath(os.path.join(directory, "bpe.codes"))
+    if os.path.normcase(source_bpe) == os.path.normcase(target_bpe):
+        raise ValueError("Folder keluaran tokenizer harus berbeda dari sumber.")
+    tokenizer.save_pretrained(directory)
+    shutil.copyfile(source_bpe, target_bpe)
+
+# ----------------------------------------
+
+
 def save_checkpoint(
     model,
     tokenizer,
@@ -235,7 +250,9 @@ def save_checkpoint(
     os.makedirs(model_dir, exist_ok=True)
 
     model.save_pretrained(model_dir)
-    tokenizer.save_pretrained(model_dir)
+    # tokenizer.save_pretrained(model_dir)
+    # tambahan
+    save_tokenizer_preserving_bpe(tokenizer, model_dir)
 
     metadata = {
         "epoch": epoch,
@@ -612,7 +629,9 @@ def main():
             epochs_without_improvement = 0
 
             model.save_pretrained(BEST_MODEL_DIR)
-            tokenizer.save_pretrained(BEST_MODEL_DIR)
+            # tokenizer.save_pretrained(BEST_MODEL_DIR)
+            # tambahan
+            save_tokenizer_preserving_bpe(tokenizer, BEST_MODEL_DIR)
 
             print("\nBest model diperbarui.")
 

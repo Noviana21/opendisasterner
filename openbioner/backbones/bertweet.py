@@ -30,7 +30,8 @@ def load_tokenizer():
         encoding="utf-8"
     ).splitlines():
         parts = line.split()
-        if not parts or parts[0].startswith("#"):
+        # Baris merge hashtag juga valid; hanya lewati baris kosong.
+        if not parts:
             continue
         if len(parts) not in (2, 3):
             raise ValueError(f"Format BPE tidak valid: {line!r}")
