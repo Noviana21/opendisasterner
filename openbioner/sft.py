@@ -18,7 +18,7 @@ from torch.utils.data import DataLoader, RandomSampler
 
 # Local imports
 from openbioner.trainer import NERTrainer
-from openbioner.utils.evaluation import evaluator_tagger
+from openbioner.utils.evaluation_before import evaluator_tagger
 from openbioner.dataloaders.dataloader import EntityRecognitionMultiClassDataset
 from openbioner.utils.utils import (
     read_data_pubmed,

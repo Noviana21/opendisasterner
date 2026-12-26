@@ -19,7 +19,7 @@ from transformers import get_linear_schedule_with_warmup
 # ----------------------------------------------------------------
 
 from openbioner.models.transformers_ner import load_bert_model
-from openbioner.utils.evaluation import evaluator_tagger
+from openbioner.utils.evaluation_before import evaluator_tagger
 # ini di-comment
 # from openbioner.models.batch_processor import BatchProcessor
 # ----------------------------------------------------------------------------------------------

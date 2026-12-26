@@ -117,7 +117,7 @@ class LocalLlama:
                            n_threads=args.threads, n_batch=128,
                            seed=args.seed, verbose=False)
 
-    def ask(self, task, data, *, seed, top_p, max_tokens=384):
+    def ask(self, task, data, *, seed, top_p, max_tokens=384, response_schema=None):
         payload = json.dumps({"task": task, "data": data}, ensure_ascii=False)
         token_count = len(self.model.tokenize((SYSTEM + payload).encode("utf-8")))
         if token_count + max_tokens + 256 > self.context:
@@ -126,14 +126,21 @@ class LocalLlama:
                     "min_p": 0.0, "typical_p": 1.0, "repeat_penalty": 1.0,
                     "frequency_penalty": 0.0, "presence_penalty": 0.0,
                     "seed": seed, "max_tokens": max_tokens}
-        key = digest([self.identity, SYSTEM, task, data, sampling])
+        key_material = [self.identity, SYSTEM, task, data, sampling]
+        if response_schema is not None:
+            key_material.append({"response_schema": response_schema})
+        # Preserve old cache keys when no response schema is requested.
+        key = digest(key_material)
         cache_file = self.cache / f"{key}.json"
         if cache_file.is_file():
             return read_json(cache_file)
+        response_format = {"type": "json_object"}
+        if response_schema is not None:
+            response_format["schema"] = response_schema
         response = self.model.create_chat_completion(
             messages=[{"role": "system", "content": SYSTEM},
                       {"role": "user", "content": payload}],
-            **sampling, response_format={"type": "json_object"})
+            **sampling, response_format=response_format)
         text = response["choices"][0]["message"]["content"]
         body = json.loads(text)
         if not isinstance(body, dict):
@@ -264,6 +271,43 @@ def ner_tokenizer(path):
     return tokenizer
 
 
+def description_response_schema(allowed_ids):
+    """Constrain repair responses to string IDs copied from retrieved entries."""
+    identifiers = sorted(allowed_ids)
+    items = {"type": "string"}
+    if identifiers:
+        items["enum"] = identifiers
+    return {"type": "object", "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "support_ids": {"type": "array", "items": items,
+                        "maxItems": len(identifiers)}},
+        "required": ["description", "support_ids"], "additionalProperties": False}
+
+
+def check_description_response(result, allowed_ids, tokenizer, maximum):
+    """Reject malformed/unretrieved citations; never silently drop or rewrite IDs."""
+    if not isinstance(result, dict):
+        return None, [], None, ["Return one JSON object with description and support_ids."]
+    errors = []
+    description, support = result.get("description"), result.get("support_ids")
+    token_count = None
+    if not isinstance(description, str) or not description.strip():
+        errors.append("description must be a nonempty string.")
+    else:
+        token_count = len(tokenizer.tokenize(description))
+        if not 0 < token_count <= maximum:
+            errors.append(f"Description has {token_count} subtokens; rewrite concisely to fit 1..{maximum}, preserving the type meaning.")
+    if not isinstance(support, list):
+        errors.append("support_ids must be an array of copied string IDs.")
+    else:
+        invalid = [item for item in support
+                   if not isinstance(item, str) or item not in allowed_ids]
+        if invalid:
+            errors.append("Invalid support_ids: " + json.dumps(invalid, ensure_ascii=False)
+                          + ". Copy IDs exactly from the allowed list; numeric IDs are invalid.")
+    return description, support, token_count, errors
+
+
 def generate(args):
     import numpy as np
     output = Path(args.output_dir)
@@ -336,26 +380,40 @@ def generate(args):
                        "refine_description": descriptions["refine"].get(label) if phase == "inference" else None,
                        "train_examples": examples[label] if phase == "inference" else []}
             accepted = None
+            allowed_ids = {hit["id"] for hit in hits}
+            repair_schema = description_response_schema(allowed_ids)
+            validation_log = Path(args.work_dir) / "generation_validation_failures.jsonl"
+            last_errors = []
             for attempt in range(3):
-                result = llm.ask(task, payload, seed=seed + attempt * 10000, top_p=1.0,
-                                 max_tokens=512)
-                description = result.get("description")
-                support = result.get("support_ids", [])
-                if (not isinstance(description, str) or not description.strip()
-                        or not isinstance(support, list)
-                        or any(item not in {hit["id"] for hit in hits} for item in support)):
-                    raise ValueError(f"Invalid description/support IDs for {phase}/{label}.")
-                token_count = len(tokenizer.tokenize(description))
-                if token_count <= args.max_description_tokens:
-                    accepted = description.strip()
-                    break
-                payload["length_feedback"] = f"Previous answer had {token_count} subtokens. Rewrite more concisely without losing the type's meaning."
+                options = {"seed": seed + attempt * 10000, "top_p": 1.0, "max_tokens": 512}
+                if attempt > 0:
+                    options["response_schema"] = repair_schema
+                result = llm.ask(task, payload, **options)
+                description, support, token_count, last_errors = check_description_response(
+                    result, allowed_ids, tokenizer, args.max_description_tokens)
+                if last_errors:
+                    validation_log.parent.mkdir(parents=True, exist_ok=True)
+                    with validation_log.open("a", encoding="utf-8") as log:
+                        log.write(json.dumps({"phase": phase, "label": label, "attempt": attempt + 1,
+                            "seed": options["seed"], "errors": last_errors,
+                            "allowed_support_ids": sorted(allowed_ids), "response": result},
+                            ensure_ascii=False) + "\n")
+                    print(f"Rejected {phase}/{label}, attempt {attempt + 1}/3: "
+                          + " ".join(last_errors), flush=True)
+                    payload["validation_feedback"] = {
+                        "problems": last_errors, "allowed_support_ids": sorted(allowed_ids),
+                        "instruction": "Regenerate the complete JSON response. Use only copied string IDs for facts actually used. Use [] only if no retrieved fact was used. Do not invent or substitute citations."}
+                    continue
+                accepted = description.strip()
+                break
             if accepted is None:
-                raise ValueError(f"{phase}/{label} remains too long; inspect cached responses. No silent truncation.")
+                raise ValueError(f"{phase}/{label} failed validation after 3 attempts: "
+                                 + " ".join(last_errors) + f" See {validation_log}. No silent truncation or citation substitution.")
             descriptions[phase][label] = accepted
             audit.append({"phase": phase, "label": label, "hypothetical_query": hypothetical,
                           "retrieved": hits, "support_ids": support, "subtokens": token_count,
-                          "description": accepted})
+                          "description": accepted, "attempts_used": attempt + 1,
+                          "response_schema_constrained": attempt > 0})
             print(f"{phase}: {label}, {token_count} subtokens", flush=True)
     for phase, values in descriptions.items():
         write_json(output / f"descriptions_{phase}.json", values)
@@ -370,6 +428,8 @@ def generate(args):
         "index_manifest": manifest,
         "description_max_subtokens": args.max_description_tokens,
         "description_stages": stages,
+        "max_generation_attempts": 3,
+        "invalid_response_policy": "Reject and log; retry with validation feedback and JSON Schema restricted to retrieved string IDs. Original raw cache is preserved.",
         "few_shot_examples_in_final_prompt": "inference only; not BroadScan or Refine",
         "retrieval_query_text_source": "up to five original train texts per type, without mention markers",
         "examples_source": str(Path(args.train_parquet).resolve()),

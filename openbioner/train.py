@@ -19,7 +19,7 @@ from torch import optim
 # tambahan
 from openbioner.models.trainer import Trainer, set_seed
 # -----------------------------------------------------------------------------------------------------
-from openbioner.utils.evaluation import evaluator_tagger
+from openbioner.utils.evaluation_before import evaluator_tagger
 from openbioner.dataloaders.batch_processor import BatchProcessor
 from openbioner.dataloaders.dataloader import EntityRecognitionMultiClassDataset, EntityRecognitionDataset
 from openbioner.models.entity_descriptions import get_entity_descriptions_negative, get_entity_descriptions

@@ -10,7 +10,7 @@ from openbioner.models.trainer import Trainer
 
 from openbioner.dataloaders.dataloader import EntityRecognitionDataset, EntityRecognitionMultiClassDataset
 from openbioner.models.entity_descriptions import get_entity_descriptions, get_entity_descriptions_negative
-from openbioner.utils.evaluation import evaluator_tagger
+from openbioner.utils.evaluation_before import evaluator_tagger
 from openbioner.utils.readers import read_data_medmentions, read_data_ontonotes, read_data_iob#, read_data_legalner
 
 logger = logging.getLogger(__name__)
