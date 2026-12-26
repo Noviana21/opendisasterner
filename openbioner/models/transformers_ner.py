@@ -814,13 +814,17 @@ class BertTaggerMultiClass(torch.nn.Module):
                 ignore_index=-100
             )
 
-            active_logits = logits.reshape(-1, logits.size(2))
-            active_labels = labels.reshape(-1)
+            # Hitung objective hanya pada token teks, tanpa CLS/BOS dan padding.
+            loss_positions = expected_seq_mask.clone()
+            loss_positions[:, 0] = False
 
-            loss = loss_fct(
-                active_logits,
-                active_labels
-            )
+            if not torch.any(loss_positions):
+                raise ValueError("Tidak ada token teks untuk menghitung loss.")
+
+            active_logits = logits[loss_positions]
+            active_labels = labels[loss_positions]
+
+            loss = loss_fct(active_logits, active_labels)
 
         return logits, loss
             # ---------------------------------------------------------------------------------------
