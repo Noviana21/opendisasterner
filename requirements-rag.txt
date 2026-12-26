@@ -1,0 +1,10 @@
+# Install in the environment used successfully for LLaMA generation.
+# Do not upgrade the working NER environment merely to run RAG.
+numpy>=1.26
+pyarrow>=16
+pymupdf>=1.24
+sentence-transformers>=3.0
+llama-cpp-python>=0.3.0
+transformers>=4.46,<6
+nltk>=3.9
+emoji>=2

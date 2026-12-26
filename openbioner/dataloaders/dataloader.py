@@ -473,6 +473,15 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 sentences[:self.limit]
             ):
                 if self.split == "train":
+                    # Progressive sampling before windowing also skips very
+                    # long non-entity-only context that cannot train an active type.
+                    has_source_active_entity = any(
+                        len(word.type.split("-", 1)) == 2
+                        and word.type.split("-", 1)[1] in self.active_entity_labels
+                        for word in source_sentence
+                    )
+                    if self.remove_negatives and not has_source_active_entity:
+                        continue
                     windows = iter_training_windows(
                         source_sentence,
                         self.tokenizer,
