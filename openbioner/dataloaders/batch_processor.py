@@ -235,11 +235,37 @@ class BatchProcessor(object):
 
                 padding_label = [-100] * (max_sep_index - len(label_ids[i]))
                 # -----------------------------------------------------------------
+                # tambahan (padding input mengikuti tokenizer backbone)
+                pad_token_id = self.dataset.tokenizer.pad_token_id
+                if pad_token_id is None:
+                    raise ValueError(
+                        "Tokenizer tidak memiliki pad_token_id."
+                    )
+
                 for j in range(len(input_ids_lists[i])):
-                    padding = [0] * (longest_sent - len(input_ids_lists[i][j]))
-                    padded_bert_tokens.append(input_ids_lists[i][j] + padding)
-                    padded_bert_masks.append(input_masks_lists[i][j] + padding)
-                    padded_bert_segments.append(segment_ids_lists[i][j] + padding)
+                    pad_length = (
+                        longest_sent - len(input_ids_lists[i][j])
+                    )
+                    padded_bert_tokens.append(
+                        input_ids_lists[i][j]
+                        + [pad_token_id] * pad_length
+                    )
+                    padded_bert_masks.append(
+                        input_masks_lists[i][j]
+                        + [0] * pad_length
+                    )
+                    padded_bert_segments.append(
+                        segment_ids_lists[i][j]
+                        + [0] * pad_length
+                    )
+                # ------------------------------------------
+                # ini di-comment
+                # for j in range(len(input_ids_lists[i])):
+                #     padding = [0] * (longest_sent - len(input_ids_lists[i][j]))
+                #     padded_bert_tokens.append(input_ids_lists[i][j] + padding)
+                #     padded_bert_masks.append(input_masks_lists[i][j] + padding)
+                #     padded_bert_segments.append(segment_ids_lists[i][j] + padding)
+                # -----------------------------------------------------------------
 
                 bert_tokens_t = torch.tensor(padded_bert_tokens).to(device=self.device)
                 bert_masks_t = torch.tensor(padded_bert_masks).to(device=self.device)

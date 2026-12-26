@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = (
     PROJECT_ROOT
     / "models"
-    / "bertweet_dapt_v2"
+    / "bertweet_dapt_v3"
     / "best"
 )
 

@@ -449,20 +449,50 @@ class BertTaggerMultiClass(torch.nn.Module):
             "max_position_embeddings",
             None
         )
+        if max_positions is not None:
+            effective_limit = int(max_positions)
 
-        if (
-            max_positions is not None
-            and input_ids.size(1) > max_positions
-        ):
-            raise ValueError(
-                f"Input length {input_ids.size(1)} exceeds "
-                f"backbone maximum position embeddings {max_positions}."
+            model_type = getattr(
+                self.bert.config,
+                "model_type",
+                ""
             )
-
+            if model_type in {"roberta", "xlm-roberta"}:
+                embeddings = getattr(
+                    self.bert,
+                    "embeddings",
+                    None
+                )
+                position_embeddings = getattr(
+                    embeddings,
+                    "position_embeddings",
+                    None
+                )
+                padding_idx = getattr(
+                    position_embeddings,
+                    "padding_idx",
+                    None
+                )
+                if padding_idx is None:
+                    padding_idx = getattr(
+                        self.bert.config,
+                        "pad_token_id",
+                        None
+                    )
+                if padding_idx is None:
+                    raise ValueError(
+                        "Padding index posisi RoBERTa "
+                        "tidak ditemukan."
+                    )
+                effective_limit -= int(padding_idx) + 1
+            if input_ids.size(1) > effective_limit:
+                raise ValueError(
+                    f"Panjang input {input_ids.size(1)} "
+                    f"melebihi batas efektif {effective_limit} "
+                    f"untuk backbone {model_type}."
+                )
         outputs = self.bert(**encoder_inputs)
-
         return outputs.last_hidden_state
-    # --------------------------------------------------------------------------------------
 
     def forward(self, *args, input_ids, attention_mask, token_type_ids, sep_index, seq_mask, split, labels=None, **kwargs):
         predictions = []

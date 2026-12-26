@@ -42,19 +42,54 @@ def get_entity_descriptions_negative(
     split,
     filter_classes,
     entity_description_path,
-    setting="zero-shot"
+    setting="zero-shot",
+    stage=None
 ):
     if split == "conll-2012-test":
         split = "test"
 
-    # HUMAID-NER
+    # tambahan -> deskripsi HUMAID-NER mengikuti tahap training
     if dataset.lower() in ["humaid", "humaid-ner"]:
+        import json
+
+        filenames = {
+            None: "descriptions.json",
+            "broadscan": "descriptions_broadscan.json",
+            "refine": "descriptions_refine.json",
+        }
+
+        if stage not in filenames:
+            raise ValueError(
+                f"Tahap deskripsi tidak dikenal: {stage}"
+            )
+
         descriptions_path = os.path.join(
             entity_description_path,
-            "descriptions.json"
+            filenames[stage]
         )
 
-        entity_descriptions = read_entity_descriptions(descriptions_path)
+        with open(
+            descriptions_path,
+            "r",
+            encoding="utf-8"
+        ) as stream:
+            entity_descriptions = json.load(stream)
+
+        if not isinstance(entity_descriptions, dict):
+            raise TypeError(
+                "File deskripsi harus berupa object JSON "
+                "dengan format tipe_entitas: deskripsi."
+            )
+
+        for label, description in entity_descriptions.items():
+            if (
+                not isinstance(description, str)
+                or not description.strip()
+            ):
+                raise ValueError(
+                    f"Deskripsi untuk {label} harus berupa "
+                    "string yang tidak kosong."
+                )
 
         entity_descriptions["NEG"] = (
             "A token or text span that does not belong "
@@ -73,6 +108,7 @@ def get_entity_descriptions_negative(
         ]
 
         return labels, descriptions
+    # ------------------------------------------
 
     # Original OpenBioNER logic
     if mode == "combined":

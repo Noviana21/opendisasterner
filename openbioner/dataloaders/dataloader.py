@@ -9,7 +9,12 @@ import tempfile
 import pickle
 import sys
 from collections import Counter
-from random import random
+# ini di-comment
+# from random import random
+# -----------------------------------------------------------------------------------------------------
+# tambahan
+from random import Random, random
+# -----------------------------------------------------------------------------------------------------
 
 from torch import is_tensor
 from torch.utils.data import Dataset
@@ -25,6 +30,138 @@ logger = logging.getLogger(__name__)
 
 
 # tambahan
+# satu hasil masking untuk seluruh pasangan deskripsi
+def build_shared_premise(
+    sentence,
+    tokenizer,
+    active_labels,
+    probability,
+    enabled,
+    rng
+):
+    if not 0.0 <= probability <= 1.0:
+        raise ValueError(
+            "Probabilitas masking harus berada antara 0 dan 1."
+        )
+
+    active_labels = set(active_labels)
+    premise = []
+    current_type = None
+    mask_mention = False
+
+    for word in sentence:
+        pieces = tokenizer.tokenize(word.word)
+
+        if word.type == "O":
+            current_type = None
+            mask_mention = False
+
+        else:
+            parts = word.type.split("-", 1)
+
+            if len(parts) != 2 or parts[0] not in {"B", "I"}:
+                raise ValueError(
+                    f"Label BIO tidak valid: {word.type}"
+                )
+
+            prefix, entity_type = parts
+
+            if prefix == "I" and entity_type != current_type:
+                raise ValueError(
+                    "Token I- tidak memiliki awal mention "
+                    f"yang sesuai: {word.type}"
+                )
+
+            if prefix == "B":
+                current_type = entity_type
+
+                mask_mention = (
+                    enabled
+                    and entity_type in active_labels
+                    and rng.random() < probability
+                )
+
+        if mask_mention:
+            if tokenizer.mask_token is None:
+                raise ValueError(
+                    "Tokenizer tidak memiliki mask_token."
+                )
+
+            premise.extend(
+                [tokenizer.mask_token] * len(pieces)
+            )
+
+        else:
+            premise.extend(pieces)
+
+    return premise
+
+# tambahan -> window khusus training berlabel, menjaga mention utuh
+def iter_training_windows(sentence, tokenizer, token_budget):
+    if token_budget <= 0:
+        raise ValueError("Budget teks harus positif.")
+
+    cursor = 0
+    window_start = 0
+    window = []
+    used_tokens = 0
+
+    while cursor < len(sentence):
+        unit_start = cursor
+        tag = sentence[cursor].type
+
+        if tag == "O":
+            cursor += 1
+
+        else:
+            parts = tag.split("-", 1)
+
+            if len(parts) != 2 or parts[0] != "B":
+                raise ValueError(
+                    f"Awal unit BIO tidak valid: {tag}"
+                )
+
+            entity_type = parts[1]
+            cursor += 1
+
+            # Seluruh token lanjutan menjadi satu unit mention.
+            while (
+                cursor < len(sentence)
+                and sentence[cursor].type == f"I-{entity_type}"
+            ):
+                cursor += 1
+
+        unit = sentence[unit_start:cursor]
+
+        unit_tokens = sum(
+            len(tokenizer.tokenize(word.word))
+            for word in unit
+        )
+
+        if unit_tokens > token_budget:
+            raise ValueError(
+                f"Satu kata/mention memerlukan {unit_tokens} "
+                f"subtoken, melebihi budget {token_budget}. "
+                "Perlu penyesuaian deskripsi atau strategi "
+                "khusus untuk mention panjang."
+            )
+
+        if window and used_tokens + unit_tokens > token_budget:
+            yield window_start, window
+
+            window = []
+            used_tokens = 0
+
+        if not window:
+            window_start = unit_start
+
+        window.extend(unit)
+        used_tokens += unit_tokens
+
+    if window:
+        yield window_start, window
+# ------------------------------------------
+
 def build_pair_inputs(tokenizer, premise_ids, hypothesis_ids):
     cls_id = tokenizer.cls_token_id
     sep_id = tokenizer.sep_token_id
@@ -211,6 +348,11 @@ class EntityRecognitionMultiClassDataset(Dataset):
         # ---------------------------------------------------------------------------
         # tambahan
         self.mask_probability = args.mask_probability
+        self.mask_seed = getattr(
+            args,
+            "mask_seed",
+            getattr(args, "seed", 42)
+        )
         # ---------------------------------------------------------------------------
         self.remove_negatives = remove_negatives
 
@@ -319,7 +461,51 @@ class EntityRecognitionMultiClassDataset(Dataset):
             print("Max premise tokens:", max_premise_tokens)
             # ---------------------------------------------------------------------------------------------------
 
-            for i, sentence in enumerate(tqdm(sentences[:self.limit], desc="Sentence loop")):
+            # ini di-comment
+            # for i, sentence in enumerate(tqdm(sentences[:self.limit], desc="Sentence loop")):
+            # ---------------------------------------------------------------------------------------------------
+
+            # tambahan
+            # siapkan window sebelum filtering dan masking
+            prepared_sentences = []
+
+            for source_index, source_sentence in enumerate(
+                sentences[:self.limit]
+            ):
+                if self.split == "train":
+                    windows = iter_training_windows(
+                        source_sentence,
+                        self.tokenizer,
+                        max_premise_tokens
+                    )
+                else:
+                    # Window evaluasi harus ditentukan tanpa gold.
+                    token_count = sum(
+                        len(self.tokenizer.tokenize(word.word))
+                        for word in source_sentence
+                    )
+                    if token_count > max_premise_tokens:
+                        raise ValueError(
+                            "Teks evaluasi melebihi budget. "
+                            "Perlu window inference tanpa memakai gold "
+                            "dan penggabungan prediksi ke teks asli."
+                        )
+                    windows = [(0, source_sentence)]
+                for word_start, window in windows:
+                    prepared_sentences.append(
+                        (source_index, word_start, window)
+                    )
+
+            mask_rng = Random(self.mask_seed)
+
+            for i, (
+                source_index,
+                window_word_start,
+                sentence
+            ) in enumerate(
+                tqdm(prepared_sentences, desc="Sentence loop")
+            ):
+            # ----------------------------------------------------------------
 
                 # tambahan
                 # Progressive entity sampling:
@@ -365,19 +551,35 @@ class EntityRecognitionMultiClassDataset(Dataset):
                         f"Tidak ada deskripsi untuk active_entity_labels: "
                         f"{self.active_entity_labels}"
                     )
+                # satu hasil masking untuk seluruh kandidat
+                shared_premise = build_shared_premise(
+                    sentence=sentence,
+                    tokenizer=self.tokenizer,
+                    active_labels=self.active_entity_labels,
+                    probability=self.mask_probability,
+                    enabled=(
+                        self.split == "train"
+                        and self.mask_entity_partially
+                    ),
+                    rng=mask_rng
+                )
+                if len(shared_premise) > max_premise_tokens:
+                    raise ValueError(
+                        f"Kalimat {i} memerlukan "
+                        f"{len(shared_premise)} subtoken teks, "
+                        f"sedangkan budget hanya {max_premise_tokens}. "
+                        "Perlu windowing agar mention tidak terpotong."
+                    )
 
-                # INPUT NEG: pasangan sentence + NEG description
+                # INPUT NEG -> pasangan sentence + NEG description
                 neg_description = entity_descriptions["NEG"]
 
                 neg_hypothesis = self.tokenizer.tokenize(neg_description)
                 neg_hypothesis = neg_hypothesis[:self.max_description_length]
 
-                # Premise NEG tidak dimasking
-                neg_premise = []
-                for word in sentence:
-                    neg_premise.extend(self.tokenizer.tokenize(word.word))
+                # NEG memakai hasil masking yang sama
+                neg_premise = list(shared_premise)
 
-                neg_premise = neg_premise[:max_premise_tokens]
 
                 cls_token = self.tokenizer.cls_token
                 sep_token = self.tokenizer.sep_token
@@ -435,75 +637,9 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 # ---------------------------------------------------------------------------------------
 
                     # tambahan
-                    premise = []
-                    text_labels = []
-                    text_labels_b = []
-
-                    current_entity_type = None
-                    mask_current_mention = False
-
-                    for word in sentence:
-                        tok = self.tokenizer.tokenize(word.word)
-
-                        # Membaca label BIO
-                        if word.type == "O":
-                            bio_tag = "O"
-                            entity_type = None
-                        else:
-                            tag_parts = word.type.split("-", 1)
-
-                            if len(tag_parts) != 2 or tag_parts[0] not in ("B", "I"):
-                                raise ValueError(f"Label BIO tidak valid: {word.type}")
-
-                            bio_tag, entity_type = tag_parts
-
-                        # Awal entity mention baru
-                        if bio_tag == "B":
-                            current_entity_type = entity_type
-
-                            mask_current_mention = (
-                                self.mask_entity_partially
-                                and self.split == "train"
-                                and entity_type == candidate_entity_type
-                                and entity_type in self.active_entity_labels
-                                and random() < mask_prob
-                            )
-
-                        # Token lanjutan dari mention yang sama
-                        elif bio_tag == "I":
-                            if entity_type != current_entity_type:
-                                current_entity_type = entity_type
-
-                                mask_current_mention = (
-                                    self.mask_entity_partially
-                                    and self.split == "train"
-                                    and entity_type == candidate_entity_type
-                                    and entity_type in self.active_entity_labels
-                                    and random() < mask_prob
-                                )
-
-                        # Token di luar entitas
-                        else:
-                            current_entity_type = None
-                            mask_current_mention = False
-
-                        # Masking seluruh subtoken dalam satu mention
-                        if mask_current_mention:
-                            premise += [self.tokenizer.mask_token] * len(tok)
-                        else:
-                            premise += tok
-
-                        # Label BIO
-                        if entity_type in entity_labels and bio_tag in ("B", "I"):
-                            text_labels += [word.type] * len(tok)
-                        else:
-                            text_labels += ["O"] * len(tok)
-
-                        # Label multiclass
-                        if entity_type in entity_labels and bio_tag in ("B", "I"):
-                            text_labels_b += [entity_type] * len(tok)
-                        else:
-                            text_labels_b += ["NEG"] * len(tok)
+                    # positif memakai hasil masking yang sama
+                    premise = list(shared_premise)
+                    # ------------------------------------------
                     # ----------------------------------------------------------
 
                             # ini di-comment
@@ -686,10 +822,10 @@ class EntityRecognitionMultiClassDataset(Dataset):
                             f"{local_label_to_id}"
                         )
                     text_labels_ids.append(local_label_to_id[label])
+                # Pemetaan mencakup seluruh kandidat aktif.
                 label_dict = {
                     idx: label
                     for label, idx in local_label_to_id.items()
-                    if idx in set(text_labels_ids)
                 }
                 # -------------------------------------------------------------------------------------------------------
 
@@ -697,27 +833,42 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 # sep_index = tokenized_text_list[0].index("[SEP]")
                 # ------------------------------------------------------------------------------------
                 # tambahan
-                sep_index = tokenized_text_list[0].index(sep_token)
+                # Satu token awal CLS/BOS ditambah seluruh subtoken teks.
+                sep_index = 1 + len(shared_premise)
 
-                if len(text_labels) != sep_index:
+                if (
+                    len(text_labels) != sep_index
+                    or len(text_labels_ids) != sep_index
+                ):
                     raise ValueError(
-                        f"Label-token tidak sejajar pada sentence {i}: "
-                        f"jumlah label={len(text_labels)}, sep_index={sep_index}"
+                        f"Label-token tidak sejajar pada window {i}: "
+                        f"labels={len(text_labels)}, "
+                        f"label_ids={len(text_labels_ids)}, "
+                        f"sep_index={sep_index}."
                     )
 
-                # Semua deskripsi harus memiliki batas premise yang sama.
+                reference_prefix = input_ids_list[0][:sep_index]
+
                 for j, ids in enumerate(input_ids_list):
-                    current_sep_index = tokenized_text_list[j].index(sep_token)
-
-                    if current_sep_index != sep_index:
+                    if len(ids) <= sep_index:
                         raise ValueError(
-                            f"sep_index berbeda pada sentence {i}, description {j}: "
-                            f"{current_sep_index} != {sep_index}"
+                            f"Pasangan {j} pada window {i} "
+                            "tidak memiliki separator setelah teks."
                         )
-
+                    if ids[sep_index] != self.tokenizer.sep_token_id:
+                        raise ValueError(
+                            f"Separator pasangan {j} pada window {i} "
+                            "tidak berada pada posisi yang diharapkan."
+                        )
+                    if ids[:sep_index] != reference_prefix:
+                        raise ValueError(
+                            f"Premise pasangan {j} pada window {i} "
+                            "berbeda dari premise pasangan NEG."
+                        )
                     if len(ids) > self.max_seq_length:
                         raise ValueError(
-                            f"Input melebihi max_seq_length pada sentence {i}, description {j}"
+                            f"Input melebihi max_seq_length "
+                            f"pada window {i}, pasangan {j}."
                         )
                 # ------------------------------------------------------------------------------------
                 features.append(InputFeaturesMultiClass(text_list=tokenized_text_list, input_ids_list=input_ids_list,
@@ -728,6 +879,37 @@ class EntityRecognitionMultiClassDataset(Dataset):
                                                         tagging=True,
                                                         label_id=text_labels_ids[:sep_index],
                                                         labels=text_labels[:sep_index]))
+
+                # tambahan -> metadata asal window
+                features[-1].source_sentence_index = source_index
+                features[-1].window_word_start = window_word_start
+                features[-1].gold_word_bio = [
+                    word.type for word in sentence
+                ]
+                features[-1].original_words = [
+                    word.word for word in sentence
+                ]
+
+                # Mapping untuk posisi CLS/BOS dan subtoken teks.
+                subtoken_word_ids = [None]
+                for word_index, word in enumerate(sentence):
+                    word_pieces = self.tokenizer.tokenize(word.word)
+                    source_word_index = (
+                        window_word_start + word_index
+                    )
+                    subtoken_word_ids.extend(
+                        [source_word_index] * len(word_pieces)
+                    )
+
+                if len(subtoken_word_ids) != sep_index:
+                    raise ValueError(
+                        f"Mapping subtoken tidak sejajar pada window {i}: "
+                        f"mapping={len(subtoken_word_ids)}, "
+                        f"sep_index={sep_index}."
+                    )
+
+                features[-1].subtoken_word_ids = subtoken_word_ids
+                # -----------------------------------------------------------
 
 
             if not self.limit:
@@ -884,7 +1066,13 @@ class EntityRecognitionDataset(Dataset):
             print("Max premise tokens:", max_premise_tokens)
             # ---------------------------------------------------------------------------------------------------
 
+            # ini di-comment
+            # for i, sentence in enumerate(tqdm(sentences[:self.limit], desc="Sentence loop")):
+            # -------------------------------------------------------------------------------------------
+            # tambahan
+            # Loop kelas lama, shared masking hanya untuk kelas multiclass.
             for i, sentence in enumerate(tqdm(sentences[:self.limit], desc="Sentence loop")):
+            # --------------------------------------------------------------
                 for k, description in enumerate(entity_descriptions):
                     premise = self.tokenizer.tokenize(' '.join(w.word for w in sentence))
                     text_labels = [
