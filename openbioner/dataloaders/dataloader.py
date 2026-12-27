@@ -31,6 +31,26 @@ logger = logging.getLogger(__name__)
 
 # tambahan
 # satu hasil masking untuk seluruh pasangan deskripsi
+class TrainingWindow(list):
+    """BIO words plus exact BPE slices and their original word positions."""
+    def __init__(self, entries):
+        super().__init__(entry[1] for entry in entries)
+        self.word_pieces = tuple(tuple(entry[2]) for entry in entries)
+        self.source_word_indices = tuple(entry[0] for entry in entries)
+        self.word_piece_ranges = tuple(
+            (entry[3], entry[3] + len(entry[2])) for entry in entries
+        )
+
+
+def get_word_pieces(sentence, tokenizer):
+    cached = getattr(sentence, "word_pieces", None)
+    if cached is not None:
+        if len(cached) != len(sentence):
+            raise ValueError("Mapping kata dan subtoken window tidak sejajar.")
+        return cached
+    return tuple(tuple(tokenizer.tokenize(word.word)) for word in sentence)
+
+
 def build_shared_premise(
     sentence,
     tokenizer,
@@ -49,8 +69,7 @@ def build_shared_premise(
     current_type = None
     mask_mention = False
 
-    for word in sentence:
-        pieces = tokenizer.tokenize(word.word)
+    for word, pieces in zip(sentence, get_word_pieces(sentence, tokenizer)):
 
         if word.type == "O":
             current_type = None
@@ -101,9 +120,9 @@ def iter_training_windows(sentence, tokenizer, token_budget):
     if token_budget <= 0:
         raise ValueError("Budget teks harus positif.")
 
+    word_pieces = get_word_pieces(sentence, tokenizer)
     cursor = 0
-    window_start = 0
-    window = []
+    entries = []
     used_tokens = 0
 
     while cursor < len(sentence):
@@ -133,33 +152,48 @@ def iter_training_windows(sentence, tokenizer, token_budget):
 
         unit = sentence[unit_start:cursor]
 
-        unit_tokens = sum(
-            len(tokenizer.tokenize(word.word))
-            for word in unit
-        )
+        unit_tokens = sum(len(word_pieces[index]) for index in range(unit_start, cursor))
+
+        if tag == "O" and unit_tokens > token_budget:
+            # Only oversized non-entity words may cross window boundaries.
+            # Reuse the original BPE pieces; do not decode and retokenize them.
+            offset = 0
+            while offset < unit_tokens:
+                if used_tokens == token_budget:
+                    window = TrainingWindow(entries)
+                    yield window.source_word_indices[0], window
+                    entries, used_tokens = [], 0
+                room = token_budget - used_tokens
+                count = min(room, unit_tokens - offset)
+                entries.append((unit_start, unit[0], word_pieces[unit_start][offset:offset + count], offset))
+                used_tokens += count
+                offset += count
+                if used_tokens == token_budget:
+                    window = TrainingWindow(entries)
+                    yield window.source_word_indices[0], window
+                    entries, used_tokens = [], 0
+            continue
 
         if unit_tokens > token_budget:
             raise ValueError(
-                f"Satu kata/mention memerlukan {unit_tokens} "
+                f"Satu mention beranotasi memerlukan {unit_tokens} "
                 f"subtoken, melebihi budget {token_budget}. "
                 "Perlu penyesuaian deskripsi atau strategi "
                 "khusus untuk mention panjang."
             )
 
-        if window and used_tokens + unit_tokens > token_budget:
-            yield window_start, window
+        if entries and used_tokens + unit_tokens > token_budget:
+            window = TrainingWindow(entries)
+            yield window.source_word_indices[0], window
+            entries, used_tokens = [], 0
 
-            window = []
-            used_tokens = 0
-
-        if not window:
-            window_start = unit_start
-
-        window.extend(unit)
+        for index in range(unit_start, cursor):
+            entries.append((index, sentence[index], word_pieces[index], 0))
         used_tokens += unit_tokens
 
-    if window:
-        yield window_start, window
+    if entries:
+        window = TrainingWindow(entries)
+        yield window.source_word_indices[0], window
 # ------------------------------------------
 
 def build_pair_inputs(tokenizer, premise_ids, hypothesis_ids):
@@ -805,8 +839,7 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 # --------------------------------------------------------------------------------------------------------
                 # tambahan
                 text_labels = ["NEG"]
-                for word in sentence:
-                    tok = self.tokenizer.tokenize(word.word)
+                for word, tok in zip(sentence, get_word_pieces(sentence, self.tokenizer)):
                     if len(word.type.split('-')) > 1:
                         entity_type = word.type.split('-')[1]
                     else:
@@ -920,11 +953,13 @@ class EntityRecognitionMultiClassDataset(Dataset):
 
                 # Mapping untuk posisi CLS/BOS dan subtoken teks.
                 subtoken_word_ids = [None]
-                for word_index, word in enumerate(sentence):
-                    word_pieces = self.tokenizer.tokenize(word.word)
-                    source_word_index = (
-                        window_word_start + word_index
-                    )
+                source_word_indices = getattr(
+                    sentence, "source_word_indices",
+                    tuple(range(window_word_start, window_word_start + len(sentence)))
+                )
+                cached_pieces = get_word_pieces(sentence, self.tokenizer)
+                for word_index, word_pieces in enumerate(cached_pieces):
+                    source_word_index = source_word_indices[word_index]
                     subtoken_word_ids.extend(
                         [source_word_index] * len(word_pieces)
                     )
@@ -937,6 +972,11 @@ class EntityRecognitionMultiClassDataset(Dataset):
                     )
 
                 features[-1].subtoken_word_ids = subtoken_word_ids
+                features[-1].source_word_indices = list(source_word_indices)
+                features[-1].word_piece_ranges = list(getattr(
+                    sentence, "word_piece_ranges",
+                    tuple((0, len(pieces)) for pieces in cached_pieces)
+                ))
                 # -----------------------------------------------------------
 
 

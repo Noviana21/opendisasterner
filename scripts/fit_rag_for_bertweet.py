@@ -9,10 +9,10 @@ import generate_rag_from_proposal as proposal
 import prepare_rag_descriptions as rag
 
 
-def grammar_for(stage, label):
+def grammar_for(stage, label, legacy=False):
     rules = proposal.output_grammar(stage, label)
     if stage != "broadscan":
-        return rules.replace("{39,119}", "{39}")  # Exactly 40 words.
+        return rules.replace("{39,119}", "{39}") if legacy else rules
     compact_views = (
         r'views ::= "{" ws "\"general\"" ws ":" ws string ws "," '
         r'ws "\"disaster response\"" ws ":" ws string ws "}"'
@@ -23,7 +23,7 @@ def grammar_for(stage, label):
     )
 
 
-def validate(raw, stage, label, tokenizer, cap):
+def validate(raw, stage, label, tokenizer, cap, legacy=False):
     if stage == "broadscan":
         views = proposal.parse_broadscan(raw, label)
         if set(views) != {"general", "disaster response"}:
@@ -32,10 +32,12 @@ def validate(raw, stage, label, tokenizer, cap):
     else:
         views = None
         description = proposal.parse_single(raw)
-        if len(description.split()) != 40:
+        if legacy and len(description.split()) != 40:
             raise ValueError("Write exactly 40 words, including examples.")
     if "###" in description:
         raise ValueError("Do not copy ### markers into the description body.")
+    if not legacy and description.rstrip().endswith((",", ":", ";", "-")):
+        raise ValueError("Finish the description with a complete sentence.")
     length = len(tokenizer.tokenize(description))
     if length > cap:
         raise ValueError(
@@ -43,6 +45,87 @@ def validate(raw, stage, label, tokenizer, cap):
             "Rewrite with shorter common words and fewer commas."
         )
     return description, views, length
+
+
+def make_fit_prompt(stage, label, source, manifest, cap, legacy=False):
+    prompt = proposal.make_prompt(
+        stage, label, source["retrieved"], manifest["examples"][label]
+    )
+    prompt += (
+        "\n\nBERTweet input length requirement: "
+        f"the complete description must fit {cap} BERTweet subtokens. "
+        "Use short, common English words. Copy no ### markers from examples. "
+    )
+    if stage == "broadscan":
+        prompt += (
+            "Return exactly two concise views: general and disaster response. "
+            "Use about 8 to 12 words per view. Both view names and their "
+            "descriptions count towards the total length limit."
+        )
+    elif legacy:
+        prompt += (
+            "Write exactly 40 words, which is within the required 40 to "
+            "120 words. Include short examples. Use the prefix once."
+        )
+    else:
+        prompt += (
+            "Aim for 40 to 45 words within the required 40 to 120 words. "
+            "Include short examples and write complete English sentences. "
+            "Keep spaces between words; do not join words or remove spaces "
+            "to bypass a length limit. Use the prefix once."
+        )
+    return prompt
+
+
+def request_key(identity, prompt, rules, seed, context, version):
+    sampling = dict(
+        temperature=0.5, top_p=1.0, top_k=0, min_p=0.0,
+        typical_p=1.0, repeat_penalty=1.0, frequency_penalty=0.0,
+        presence_penalty=0.0, seed=seed, max_tokens=384,
+    )
+    material = [version, identity, proposal.SYSTEM, prompt, rules, sampling, context]
+    key = hashlib.sha256(json.dumps(
+        material, sort_keys=True, ensure_ascii=False,
+    ).encode("utf-8")).hexdigest()
+    return key, sampling
+
+
+def recover_legacy(args, identity, source, manifest, stage, position, label, tokenizer, cap):
+    """Replay old request keys without generating or editing old cache files."""
+    prompt = make_fit_prompt(stage, label, source, manifest, 48, legacy=True)
+    rules = grammar_for(stage, label, legacy=True)
+    for attempt in range(max(8, args.attempts)):
+        seed = args.seed + 70000 + ("broadscan", "refine", "inference").index(stage) * 1000 + position + attempt * 10000
+        key, _ = request_key(identity, prompt, rules, seed, args.context, "bertweet_fit_v1")
+        path = args.work_dir / "bertweet_fit_cache_v1" / (key + ".json")
+        if not path.is_file():
+            return None
+        value = proposal.read(path)
+        if value.get("finish_reason") != "length":
+            try:
+                validate(value["response"], stage, label, tokenizer, cap)
+                return dict(
+                    response=value["response"], prompt=prompt, cache_key=key,
+                    seed=seed, reused_from="bertweet_fit_cache_v1",
+                )
+            except (ValueError, SyntaxError):
+                pass
+        try:
+            if value.get("finish_reason") == "length":
+                raise ValueError("Incomplete response: token limit reached.")
+            validate(value["response"], stage, label, tokenizer, 48, legacy=True)
+        except (ValueError, SyntaxError) as error:
+            prompt += f"\nValidation feedback: {error} Regenerate the complete answer."
+        else:
+            # The former script would have accepted here, with no later attempts.
+            return None
+    return None
+
+
+def save_atomic(path, value):
+    temporary = path.with_suffix(".tmp")
+    proposal.write(temporary, value)
+    os.replace(temporary, path)
 
 
 def main():
@@ -53,6 +136,7 @@ def main():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--attempts", type=int, default=8)
+    parser.add_argument("--max-description-tokens", type=int, default=64)
     args = parser.parse_args()
     if min(args.context, args.threads, args.attempts) <= 0:
         parser.error("context, threads, and attempts must be positive.")
@@ -60,7 +144,9 @@ def main():
         raise FileExistsError("Use a new output directory; existing results are preserved.")
 
     os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-    cap, sequence_length = 48, 128
+    cap, sequence_length = args.max_description_tokens, 128
+    if not 1 <= cap < sequence_length - 4:
+        parser.error("Description cap must leave room for text and four special tokens.")
     manifest = proposal.read(args.source_dir / "description_manifest.json")
     audit_path = args.source_dir / "description_audit.json"
     source_audit = proposal.read(audit_path)
@@ -93,22 +179,24 @@ def main():
     }
     if identity["bytes"] != manifest["teacher"]["bytes"]:
         raise ValueError("Use the same LLaMA GGUF as the source generation.")
-    cache_dir = args.work_dir / "bertweet_fit_cache_v1"
+    cache_dir = args.work_dir / "bertweet_fit_cache_v2"
     cache_dir.mkdir(parents=True, exist_ok=True)
+    provenance = dict(
+        source_audit_sha256=hashlib.sha256(audit_path.read_bytes()).hexdigest(),
+        source_manifest_sha256=hashlib.sha256((args.source_dir / "description_manifest.json").read_bytes()).hexdigest(),
+        teacher=identity, cap=cap, seed=args.seed, context=args.context,
+        tokenizer_sha256={name: hashlib.sha256((args.ner_tokenizer / name).read_bytes()).hexdigest()
+                          for name in ("config.json", "vocab.txt", "bpe.codes")},
+        policy="bertweet_fit_v2_40_to_120_words",
+    )
+    acceptance_key = hashlib.sha256(json.dumps(provenance, sort_keys=True).encode()).hexdigest()
+    acceptance_dir = args.work_dir / "bertweet_fit_accepted_v2" / acceptance_key
+    acceptance_dir.mkdir(parents=True, exist_ok=True)
     llm = None
 
     def ask(prompt, rules, seed):
         nonlocal llm
-        sampling = dict(
-            temperature=0.5, top_p=1.0, top_k=0, min_p=0.0,
-            typical_p=1.0, repeat_penalty=1.0, frequency_penalty=0.0,
-            presence_penalty=0.0, seed=seed, max_tokens=384,
-        )
-        material = ["bertweet_fit_v1", identity, proposal.SYSTEM,
-                    prompt, rules, sampling, args.context]
-        key = hashlib.sha256(json.dumps(
-            material, sort_keys=True, ensure_ascii=False,
-        ).encode("utf-8")).hexdigest()
+        key, sampling = request_key(identity, prompt, rules, seed, args.context, "bertweet_fit_v2")
         path = cache_dir / (key + ".json")
         if path.is_file():
             return proposal.read(path), key
@@ -127,7 +215,7 @@ def main():
         )["choices"][0]
         value = {"response": response["message"]["content"],
                  "finish_reason": response.get("finish_reason"), "seed": seed}
-        proposal.write(path, value)
+        save_atomic(path, value)
         return value, key
 
     descriptions, views, audit, budget = {}, {}, [], {}
@@ -137,27 +225,15 @@ def main():
             descriptions[stage], budget[stage] = {}, {}
             for position, label in enumerate(rag.LABELS):
                 source = lookup[(stage, label)]
-                prompt = proposal.make_prompt(
-                    stage, label, source["retrieved"], manifest["examples"][label]
-                )
-                prompt += (
-                    "\n\nBERTweet input length requirement: "
-                    f"the complete description must fit {cap} BERTweet subtokens. "
-                    "Use short, common English words. Copy no ### markers from examples. "
-                )
-                if stage == "broadscan":
-                    prompt += (
-                        "Return exactly two concise views: general and disaster response. "
-                        "Use about 8 to 12 words per view. Both view names and their "
-                        "descriptions count towards the total length limit."
+                accepted_path = acceptance_dir / f"{stage}_{label}.json"
+                accepted = proposal.read(accepted_path) if accepted_path.is_file() else None
+                if accepted is None:
+                    accepted = recover_legacy(
+                        args, identity, source, manifest, stage, position, label, tokenizer, cap
                     )
-                else:
-                    prompt += (
-                        "Write exactly 40 words, which is within the required 40 to "
-                        "120 words. Include short examples. Use the prefix once."
-                    )
+                prompt = make_fit_prompt(stage, label, source, manifest, cap)
                 rules = grammar_for(stage, label)
-                for attempt in range(args.attempts):
+                for attempt in range(args.attempts if accepted is None else 0):
                     seed = args.seed + 70000 + stage_index * 1000 + position + attempt * 10000
                     value, key = ask(prompt, rules, seed)
                     try:
@@ -166,15 +242,24 @@ def main():
                         description, label_views, count = validate(
                             value["response"], stage, label, tokenizer, cap
                         )
+                        accepted = dict(
+                            response=value["response"], prompt=prompt, cache_key=key,
+                            seed=seed, reused_from="bertweet_fit_cache_v2",
+                        )
                         break
                     except (ValueError, SyntaxError) as error:
                         print(f"Rejected {stage}/{label} {attempt + 1}/{args.attempts}: {error}", flush=True)
                         if attempt + 1 == args.attempts:
                             raise ValueError(
                                 f"{stage}/{label} did not fit. Cached responses are saved; "
-                                "rerun with --attempts 16. NER training must wait."
+                                "Accepted labels are checkpointed; inspect this response "
+                                "before retrying. NER training must wait."
                             ) from error
                         prompt += f"\nValidation feedback: {error} Regenerate the complete answer."
+                description, label_views, count = validate(
+                    accepted["response"], stage, label, tokenizer, cap
+                )
+                save_atomic(accepted_path, accepted)
                 descriptions[stage][label] = description
                 if label_views is not None:
                     views[label] = label_views
@@ -185,11 +270,13 @@ def main():
                 }
                 audit.append(dict(
                     phase=stage, label=label, description=description,
-                    prompt=prompt, raw_response=value["response"], cache_key=key,
-                    seed=seed, subtokens=count, retrieved=source["retrieved"],
+                    prompt=accepted["prompt"], raw_response=accepted["response"],
+                    cache_key=accepted["cache_key"], seed=accepted["seed"],
+                    reused_from=accepted["reused_from"],
+                    subtokens=count, retrieved=source["retrieved"],
                     used_support_ids_not_claimed=True,
                 ))
-                print(f"{stage}: {label}, {count} subtokens", flush=True)
+                print(f"{stage}: {label}, {count} subtokens [{accepted['reused_from']}]", flush=True)
     finally:
         if llm is not None:
             llm.model.close()
@@ -202,11 +289,11 @@ def main():
         source_proposal_output=str(args.source_dir.resolve()),
         source_audit_sha256=hashlib.sha256(audit_path.read_bytes()).hexdigest(),
         teacher=identity, temperature=0.5, top_p=1.0, seed=args.seed,
-        length_adaptation="Regenerated: two concise BroadScan views; 40-word single views.",
+        length_adaptation="Two concise BroadScan views; 40-to-120-word single views targeting 40 to 45 words.",
         description_max_subtokens=cap, original_teacher_outputs_preserved=True,
         description_shortened_or_truncated=False,
         description_regenerated_for_length=True, token_truncation_applied=False,
-        gpu_layers=0,
+        gpu_layers=0, fit_provenance=provenance,
     )
     proposal.write(args.output_dir / "description_manifest.json", manifest)
     proposal.write(args.output_dir / "token_budget_report.json", dict(
