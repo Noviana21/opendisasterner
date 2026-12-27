@@ -77,17 +77,95 @@ def make_fit_prompt(stage, label, source, manifest, cap, legacy=False):
     return prompt
 
 
-def request_key(identity, prompt, rules, seed, context, version):
+def request_key(identity, prompt, rules, seed, context, version, messages=None):
     sampling = dict(
         temperature=0.5, top_p=1.0, top_k=0, min_p=0.0,
         typical_p=1.0, repeat_penalty=1.0, frequency_penalty=0.0,
         presence_penalty=0.0, seed=seed, max_tokens=384,
     )
     material = [version, identity, proposal.SYSTEM, prompt, rules, sampling, context]
+    if messages is not None:
+        material.append({"messages": messages})
     key = hashlib.sha256(json.dumps(
         material, sort_keys=True, ensure_ascii=False,
     ).encode("utf-8")).hexdigest()
     return key, sampling
+
+
+def build_chat_messages(stage, label, prompt, draft, tokenizer, cap, feedback=None):
+    messages = [{"role": "system", "content": proposal.SYSTEM},
+                {"role": "user", "content": prompt}]
+    if draft is None:
+        return messages
+    try:
+        if stage == "broadscan":
+            views = proposal.parse_broadscan(draft, label)
+            body = " ".join(f"{name}: {text}" for name, text in views.items())
+        else:
+            body = proposal.parse_single(draft)
+    except (ValueError, SyntaxError):
+        body = str(draft)
+    words, subtokens = len(body.split()), len(tokenizer.tokenize(body))
+    if stage == "broadscan":
+        instruction = (
+            "Rewrite your previous dictionary with the same requested entity type "
+            "and exactly the general and disaster response views. Use only 8 to 12 "
+            "words per view. Keep the meaning and the literal dictionary format."
+        )
+    else:
+        instruction = (
+            "Rewrite your previous answer as TWO short, complete English sentences "
+            "with 40 to 45 words in TOTAL, excluding the prefix. This is within the "
+            "proposal's 40 to 120 word range. Keep the type's core meaning and one "
+            "brief example; remove repetition and extra background. Keep spaces "
+            "between words. Return only ###description: followed by the description. "
+            "Do not put ### markers around examples. Stop after the two sentences."
+        )
+    correction = (
+        f"Your previous answer has {words} words and {subtokens} BERTweet subtokens. "
+        f"The description limit is {cap} BERTweet subtokens.\n{instruction}"
+    )
+    if feedback:
+        correction += f"\nAdditional validation feedback: {feedback}"
+    messages.extend([{"role": "assistant", "content": draft},
+                     {"role": "user", "content": correction}])
+    return messages
+
+
+def recover_v2_attempts(args, identity, source, manifest, stage, position, label, tokenizer, cap):
+    """Reuse a valid cached v2 answer, or the shortest full draft for rewriting."""
+    prompt = make_fit_prompt(stage, label, source, manifest, cap)
+    rules, best = grammar_for(stage, label), None
+    for attempt in range(max(8, args.attempts)):
+        seed = args.seed + 70000 + ("broadscan", "refine", "inference").index(stage) * 1000 + position + attempt * 10000
+        key, _ = request_key(identity, prompt, rules, seed, args.context, "bertweet_fit_v2")
+        path = args.work_dir / "bertweet_fit_cache_v2" / (key + ".json")
+        if not path.is_file():
+            break
+        value = proposal.read(path)
+        try:
+            if value.get("finish_reason") == "length":
+                raise ValueError("Incomplete response: token limit reached.")
+            validate(value["response"], stage, label, tokenizer, cap)
+        except (ValueError, SyntaxError) as error:
+            if value.get("finish_reason") != "length":
+                try:
+                    if stage == "broadscan":
+                        views = proposal.parse_broadscan(value["response"], label)
+                        body = " ".join(f"{k}: {v}" for k, v in views.items())
+                    else:
+                        body = proposal.parse_single(value["response"])
+                    size = len(tokenizer.tokenize(body))
+                    if best is None or size < best["subtokens"]:
+                        best = dict(response=value["response"], subtokens=size, cache_key=key, seed=seed)
+                except (ValueError, SyntaxError):
+                    pass
+            # Reconstruct the former cache keys exactly. This does not regenerate.
+            prompt += f"\nValidation feedback: {error} Regenerate the complete answer."
+        else:
+            return dict(response=value["response"], prompt=prompt, cache_key=key,
+                        seed=seed, reused_from="bertweet_fit_cache_v2"), best
+    return None, best
 
 
 def recover_legacy(args, identity, source, manifest, stage, position, label, tokenizer, cap):
@@ -179,7 +257,7 @@ def main():
     }
     if identity["bytes"] != manifest["teacher"]["bytes"]:
         raise ValueError("Use the same LLaMA GGUF as the source generation.")
-    cache_dir = args.work_dir / "bertweet_fit_cache_v2"
+    cache_dir = args.work_dir / "bertweet_fit_cache_v3"
     cache_dir.mkdir(parents=True, exist_ok=True)
     provenance = dict(
         source_audit_sha256=hashlib.sha256(audit_path.read_bytes()).hexdigest(),
@@ -194,27 +272,28 @@ def main():
     acceptance_dir.mkdir(parents=True, exist_ok=True)
     llm = None
 
-    def ask(prompt, rules, seed):
+    def ask(stage, label, prompt, rules, seed, draft, feedback):
         nonlocal llm
-        key, sampling = request_key(identity, prompt, rules, seed, args.context, "bertweet_fit_v2")
+        messages = build_chat_messages(stage, label, prompt, draft, tokenizer, cap, feedback)
+        key, sampling = request_key(identity, prompt, rules, seed, args.context, "bertweet_fit_v3", messages)
         path = cache_dir / (key + ".json")
         if path.is_file():
             return proposal.read(path), key
         if llm is None:
             llm = rag.LocalLlama(args)  # n_gpu_layers=0, offload_kqv=False.
         prompt_tokens = len(llm.model.tokenize(
-            (proposal.SYSTEM + prompt).encode("utf-8")
+            "\n".join(message["content"] for message in messages).encode("utf-8")
         ))
         if prompt_tokens + sampling["max_tokens"] + 256 > args.context:
             raise ValueError("Prompt exceeds context; nothing was silently dropped.")
         from llama_cpp import LlamaGrammar
         response = llm.model.create_chat_completion(
-            messages=[{"role": "system", "content": proposal.SYSTEM},
-                      {"role": "user", "content": prompt}],
+            messages=messages,
             grammar=LlamaGrammar.from_string(rules, verbose=False), **sampling,
         )["choices"][0]
         value = {"response": response["message"]["content"],
-                 "finish_reason": response.get("finish_reason"), "seed": seed}
+                 "finish_reason": response.get("finish_reason"), "seed": seed,
+                 "messages": messages}
         save_atomic(path, value)
         return value, key
 
@@ -231,11 +310,18 @@ def main():
                     accepted = recover_legacy(
                         args, identity, source, manifest, stage, position, label, tokenizer, cap
                     )
+                previous = None
+                if accepted is None:
+                    accepted, previous = recover_v2_attempts(
+                        args, identity, source, manifest, stage, position, label, tokenizer, cap
+                    )
+                draft = previous["response"] if previous else None
+                feedback = None
                 prompt = make_fit_prompt(stage, label, source, manifest, cap)
                 rules = grammar_for(stage, label)
                 for attempt in range(args.attempts if accepted is None else 0):
                     seed = args.seed + 70000 + stage_index * 1000 + position + attempt * 10000
-                    value, key = ask(prompt, rules, seed)
+                    value, key = ask(stage, label, prompt, rules, seed, draft, feedback)
                     try:
                         if value.get("finish_reason") == "length":
                             raise ValueError("Incomplete response: token limit reached.")
@@ -244,7 +330,9 @@ def main():
                         )
                         accepted = dict(
                             response=value["response"], prompt=prompt, cache_key=key,
-                            seed=seed, reused_from="bertweet_fit_cache_v2",
+                            seed=seed, reused_from="bertweet_fit_cache_v3",
+                            messages=value["messages"],
+                            rewrite_source_cache_key=previous["cache_key"] if previous else None,
                         )
                         break
                     except (ValueError, SyntaxError) as error:
@@ -255,7 +343,7 @@ def main():
                                 "Accepted labels are checkpointed; inspect this response "
                                 "before retrying. NER training must wait."
                             ) from error
-                        prompt += f"\nValidation feedback: {error} Regenerate the complete answer."
+                        draft, feedback = value["response"], str(error)
                 description, label_views, count = validate(
                     accepted["response"], stage, label, tokenizer, cap
                 )
@@ -273,6 +361,8 @@ def main():
                     prompt=accepted["prompt"], raw_response=accepted["response"],
                     cache_key=accepted["cache_key"], seed=accepted["seed"],
                     reused_from=accepted["reused_from"],
+                    messages=accepted.get("messages"),
+                    rewrite_source_cache_key=accepted.get("rewrite_source_cache_key"),
                     subtokens=count, retrieved=source["retrieved"],
                     used_support_ids_not_claimed=True,
                 ))
@@ -294,6 +384,7 @@ def main():
         description_shortened_or_truncated=False,
         description_regenerated_for_length=True, token_truncation_applied=False,
         gpu_layers=0, fit_provenance=provenance,
+        fitting_generation_policy="v3_assistant_draft_plus_explicit_rewrite_feedback",
     )
     proposal.write(args.output_dir / "description_manifest.json", manifest)
     proposal.write(args.output_dir / "token_budget_report.json", dict(
