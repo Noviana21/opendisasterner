@@ -112,42 +112,113 @@ def response_payload(raw):
 
 
 def parse_broadscan(raw, label):
+    import io
+    import tokenize
+
     body = response_payload(raw)
+    source_lines = body.splitlines(keepends=True)
+    tokens = tokenize.generate_tokens(
+        io.StringIO(body).readline
+    )
 
-    # Hanya membaca struktur Python, tidak menjalankan kode LLaMA.
+    ignored = {
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.COMMENT,
+    }
+
+    def next_token():
+        token = next(tokens)
+        while token.type in ignored:
+            token = next(tokens)
+        return token
+
     try:
-        statements = ast.parse(body, mode="exec").body
-    except SyntaxError as error:
+        first = next_token()
+
+        if (
+            first.type == tokenize.NAME
+            and first.string == "descriptions"
+        ):
+            if next_token().string != "=":
+                raise ValueError(
+                    "Expected descriptions = {...}."
+                )
+            first = next_token()
+
+        if (
+            first.type != tokenize.OP
+            or first.string != "{"
+        ):
+            raise ValueError(
+                "Return only descriptions = {...}, "
+                "without imports, loops, or print()."
+            )
+
+        start = (
+            sum(
+                len(line)
+                for line in source_lines[:first.start[0] - 1]
+            )
+            + first.start[1]
+        )
+
+        stack = ["{"]
+        pairs = {
+            "}": "{",
+            "]": "[",
+            ")": "(",
+        }
+
+        for token in tokens:
+            if token.type != tokenize.OP:
+                continue
+
+            if token.string in {"{", "[", "("}:
+                stack.append(token.string)
+
+            elif token.string in pairs:
+                if (
+                    not stack
+                    or stack.pop() != pairs[token.string]
+                ):
+                    raise ValueError(
+                        "Mismatched brackets inside "
+                        "the description dictionary."
+                    )
+
+                if not stack:
+                    end = (
+                        sum(
+                            len(line)
+                            for line
+                            in source_lines[:token.end[0] - 1]
+                        )
+                        + token.end[1]
+                    )
+                    break
+        else:
+            raise ValueError(
+                "Incomplete description dictionary; "
+                "no closing bracket is invented."
+            )
+
+        # Hanya membaca literal lengkap di awal.
+        # Program tambahan setelahnya tidak dijalankan.
+        value = ast.parse(
+            body[start:end],
+            mode="eval",
+        ).body
+
+    except (
+        StopIteration,
+        tokenize.TokenError,
+        IndentationError,
+        SyntaxError,
+    ) as error:
         raise ValueError(
-            "Return a literal dictionary, not a Python program."
+            "Return a complete literal dictionary."
         ) from error
-
-    if len(statements) != 1:
-        raise ValueError(
-            "Return only descriptions = {...}, "
-            "without imports, loops, or print()."
-        )
-
-    statement = statements[0]
-
-    if (
-        isinstance(statement, ast.Assign)
-        and len(statement.targets) == 1
-        and isinstance(statement.targets[0], ast.Name)
-        and statement.targets[0].id == "descriptions"
-    ):
-        value = statement.value
-    elif isinstance(statement, ast.Expr):
-        value = statement.value
-    else:
-        raise ValueError(
-            "Expected descriptions = {...} or a dictionary literal."
-        )
-
-    if not isinstance(value, ast.Dict):
-        raise ValueError(
-            "Descriptions must be a dictionary literal."
-        )
 
     for node in ast.walk(value):
         if isinstance(node, ast.Dict):
@@ -256,8 +327,35 @@ def make_prompt(stage, label, facts, examples):
 
     return context + template
 
+def output_grammar(stage, label):
+    if stage != "broadscan":
+        # Satu kata awal + 39–119 kata berikutnya = 40–120 kata.
+        return r'''
+root ::= "###description: " word (" " word){39,119}
+word ::= [^ \t\r\n]+
+'''
 
-def ask_text(llm, prompt, seed, args):
+    opening = json.dumps(
+        "'''python\ndescriptions = {"
+    )
+    closing = json.dumps("}\n'''")
+    type_key = json.dumps(json.dumps(label))
+
+    root = (
+        f'root ::= {opening} ws {type_key} '
+        f'ws ":" ws views ws {closing}\n'
+    )
+
+    return root + r'''
+views ::= "{" ws "\"general\"" ws ":" ws string ws "," ws pair (ws "," ws pair)* ws "}"
+pair ::= string ws ":" ws string
+string ::= "\"" char+ "\""
+char ::= [^"\\\x7F\x00-\x1F] | "\\" (["\\nrt] | "u" hex hex hex hex)
+hex ::= [0-9a-fA-F]
+ws ::= [ \t\r\n]*
+'''
+
+def ask_text(llm, prompt, seed, args, stage, label):
     sampling = {
         "temperature": 0.5,
         "top_p": 1.0,
@@ -279,9 +377,35 @@ def ask_text(llm, prompt, seed, args):
         args.context,
     ]
 
+    # Cari cache lama terlebih dahulu.
     key = hashlib.sha256(
         json.dumps(
             material,
+            sort_keys=True,
+            ensure_ascii=False,
+        ).encode("utf-8")
+    ).hexdigest()
+
+    path = (
+        args.work_dir
+        / "proposal_prompt_cache"
+        / f"{key}.json"
+    )
+
+    if path.is_file():
+        return read(path)["response"], key
+
+    # Generasi baru menggunakan key yang mencatat aturan decoder.
+    rules = output_grammar(stage, label)
+
+    key = hashlib.sha256(
+        json.dumps(
+            material + [
+                {
+                    "decoder": "proposal_gbnf_v1",
+                    "grammar": rules,
+                }
+            ],
             sort_keys=True,
             ensure_ascii=False,
         ).encode("utf-8")
@@ -308,11 +432,25 @@ def ask_text(llm, prompt, seed, args):
             "no facts were truncated."
         )
 
+    from llama_cpp import LlamaGrammar
+
+    grammar = LlamaGrammar.from_string(
+        rules,
+        verbose=False,
+    )
+
     result = llm.model.create_chat_completion(
         messages=[
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": prompt},
+            {
+                "role": "system",
+                "content": SYSTEM,
+            },
+            {
+                "role": "user",
+                "content": prompt,
+            },
         ],
+        grammar=grammar,
         **sampling,
     )
 
@@ -329,6 +467,11 @@ def ask_text(llm, prompt, seed, args):
             "response": raw,
             "cache_key": key,
             "seed": seed,
+            "decoder": "proposal_gbnf_v1",
+            "grammar": rules,
+            "finish_reason": (
+                result["choices"][0].get("finish_reason")
+            ),
         },
     )
 
@@ -431,7 +574,12 @@ def generate(args):
                 )
 
                 raw, key = ask_text(
-                    llm, prompt, seed, args
+                    llm,
+                    prompt,
+                    seed,
+                    args,
+                    stage=stage,
+                    label=label,
                 )
 
                 try:
