@@ -83,20 +83,98 @@ def write(path, value):
     )
 
 
+def response_payload(raw):
+    """Ambil satu code block lengkap; teks di luarnya tidak menjadi payload."""
+    if not isinstance(raw, str):
+        raise ValueError("Teacher response must be text.")
+
+    text = raw.strip()
+
+    pattern = (
+        r"(?ms)^[ \t]*(?P<fence>```|''')[^\r\n]*\r?\n"
+        r"(?P<body>.*?)^[ \t]*(?P=fence)[ \t]*(?=\r?$)"
+    )
+
+    blocks = list(re.finditer(pattern, text))
+
+    if len(blocks) > 1:
+        raise ValueError(
+            "Return one code block, not multiple alternatives."
+        )
+
+    if blocks:
+        return blocks[0].group("body").strip()
+
+    if text.startswith(("```", "'''")):
+        raise ValueError("Unclosed code block.")
+
+    return text
+
+
 def parse_broadscan(raw, label):
-    body = raw.strip()
+    body = response_payload(raw)
 
-    for fence in ("```", "'''"):
-        if body.startswith(fence):
-            if not body.endswith(fence):
-                raise ValueError("Unclosed dictionary code block.")
+    # Hanya membaca struktur Python, tidak menjalankan kode LLaMA.
+    try:
+        statements = ast.parse(body, mode="exec").body
+    except SyntaxError as error:
+        raise ValueError(
+            "Return a literal dictionary, not a Python program."
+        ) from error
 
-            body = body[len(fence):-len(fence)].strip()
-            body = re.sub(r"^python\s*\n", "", body).strip()
-            break
+    if len(statements) != 1:
+        raise ValueError(
+            "Return only descriptions = {...}, "
+            "without imports, loops, or print()."
+        )
 
-    body = re.sub(r"^descriptions\s*=\s*", "", body)
-    values = ast.literal_eval(body)
+    statement = statements[0]
+
+    if (
+        isinstance(statement, ast.Assign)
+        and len(statement.targets) == 1
+        and isinstance(statement.targets[0], ast.Name)
+        and statement.targets[0].id == "descriptions"
+    ):
+        value = statement.value
+    elif isinstance(statement, ast.Expr):
+        value = statement.value
+    else:
+        raise ValueError(
+            "Expected descriptions = {...} or a dictionary literal."
+        )
+
+    if not isinstance(value, ast.Dict):
+        raise ValueError(
+            "Descriptions must be a dictionary literal."
+        )
+
+    for node in ast.walk(value):
+        if isinstance(node, ast.Dict):
+            if any(key is None for key in node.keys):
+                raise ValueError(
+                    "Dictionary unpacking is not accepted."
+                )
+
+            keys = [
+                ast.literal_eval(key)
+                for key in node.keys
+            ]
+
+            if (
+                any(not isinstance(key, str) for key in keys)
+                or len(keys) != len(set(keys))
+            ):
+                raise ValueError(
+                    "Dictionary keys must be unique strings."
+                )
+
+    try:
+        values = ast.literal_eval(value)
+    except (ValueError, TypeError, SyntaxError) as error:
+        raise ValueError(
+            "Return literal strings and dictionaries only."
+        ) from error
 
     if not isinstance(values, dict) or set(values) != {label}:
         raise ValueError(
@@ -132,13 +210,14 @@ def parse_broadscan(raw, label):
 
 def parse_single(raw):
     prefix = "###description:"
+    body = response_payload(raw)
 
-    if not raw.strip().startswith(prefix):
+    if not body.startswith(prefix):
         raise ValueError(
             "Start exactly with ###description:."
         )
 
-    description = raw.strip()[len(prefix):].strip()
+    description = body[len(prefix):].strip()
     count = len(description.split())
 
     if not 40 <= count <= 120:
@@ -371,6 +450,12 @@ def generate(args):
                     break
 
                 except (ValueError, SyntaxError) as error:
+                    print(
+                        f"Rejected {stage}/{label}, "
+                        f"attempt {attempt + 1}/3: {error}",
+                        flush=True,
+                    )
+
                     if attempt == 2:
                         raise ValueError(
                             f"{stage}/{label} failed "

@@ -430,21 +430,35 @@ class EntityRecognitionMultiClassDataset(Dataset):
             if "NEG" not in entity_descriptions:
                 raise ValueError("Deskripsi NEG tidak ditemukan dalam entity_descriptions.")
 
-            descriptions_for_current_stage = [
-                entity_descriptions["NEG"]
-            ] + [
-                entity_descriptions[label]
-                for label in self.active_entity_labels
-            ]
+            descriptions_for_current_stage = {
+                label: entity_descriptions[label]
+                for label in ["NEG"] + list(self.active_entity_labels)
+            }
+
+            description_lengths = {
+                label: len(self.tokenizer.tokenize(description))
+                for label, description
+                in descriptions_for_current_stage.items()
+            }
+
+            too_long = {
+                label: length
+                for label, length in description_lengths.items()
+                if length > self.max_description_length
+            }
+
+            if too_long:
+                raise ValueError(
+                    f"Deskripsi melebihi max_description_length="
+                    f"{self.max_description_length}: {too_long}. "
+                    "Deskripsi tidak dipotong. "
+                    "Periksa budget NER sebelum training."
+                )
 
             max_description_tokens = max(
-                len(
-                    self.tokenizer.tokenize(description)[
-                        :self.max_description_length
-                    ]
-                )
-                for description in descriptions_for_current_stage
+                description_lengths.values()
             )
+
             # Format input
             num_special_tokens = self.tokenizer.num_special_tokens_to_add(pair=True)
             max_premise_tokens = (
@@ -584,7 +598,6 @@ class EntityRecognitionMultiClassDataset(Dataset):
                 neg_description = entity_descriptions["NEG"]
 
                 neg_hypothesis = self.tokenizer.tokenize(neg_description)
-                neg_hypothesis = neg_hypothesis[:self.max_description_length]
 
                 # NEG memakai hasil masking yang sama
                 neg_premise = list(shared_premise)
@@ -691,15 +704,21 @@ class EntityRecognitionMultiClassDataset(Dataset):
                     #     diff_descr = len(hypothesis)
 
                     # tokenized_text = ["[CLS]"] + premise + ["[SEP]"] + hypothesis[:diff_descr] + ["[SEP]"]
-                    hypothesis = self.tokenizer.tokenize(description)
+                    # ini di-comment
+                    # hypothesis = self.tokenizer.tokenize(description)
                     # Simply truncate to max_description_length
                     #logger.info(f"MAX DESCRIPTION LENGTH: {self.max_description_length}")
-                    if len(hypothesis) > self.max_description_length:
-                        logger.info(f"Truncating description too long: {len(hypothesis)}| {hypothesis}")
-                    hypothesis_truncated = hypothesis[:self.max_description_length]
-                    # ini di-comment
+                    # if len(hypothesis) > self.max_description_length:
+                    #     logger.info(f"Truncating description too long: {len(hypothesis)}| {hypothesis}")
+                    # hypothesis_truncated = hypothesis[:self.max_description_length]t
                     # tokenized_text = ["[CLS]"] + premise + ["[SEP]"] + hypothesis_truncated + ["[SEP]"]
                     # ------------------------------------------------------------------------------------
+
+                    # tambahan
+                    hypothesis = self.tokenizer.tokenize(description)
+                    # Panjang sudah divalidasi, gunakan seluruh token.
+                    hypothesis_truncated = hypothesis
+                    # ----------------------------------------------------------------
 
                     # tambahan
                     cls_token = self.tokenizer.cls_token
@@ -1041,20 +1060,33 @@ class EntityRecognitionDataset(Dataset):
             if "NEG" not in entity_descriptions:
                 raise ValueError("Deskripsi NEG tidak ditemukan dalam entity_descriptions.")
 
-            descriptions_for_current_stage = [
-                entity_descriptions["NEG"]
-            ] + [
-                entity_descriptions[label]
-                for label in self.active_entity_labels
-            ]
+            descriptions_for_current_stage = {
+                label: entity_descriptions[label]
+                for label in ["NEG"] + list(self.active_entity_labels)
+            }
+
+            description_lengths = {
+                label: len(self.tokenizer.tokenize(description))
+                for label, description
+                in descriptions_for_current_stage.items()
+            }
+
+            too_long = {
+                label: length
+                for label, length in description_lengths.items()
+                if length > self.max_description_length
+            }
+
+            if too_long:
+                raise ValueError(
+                    f"Deskripsi melebihi max_description_length="
+                    f"{self.max_description_length}: {too_long}. "
+                    "Deskripsi tidak dipotong. "
+                    "Periksa budget NER sebelum training."
+                )
 
             max_description_tokens = max(
-                len(
-                    self.tokenizer.tokenize(description)[
-                        :self.max_description_length
-                    ]
-                )
-                for description in descriptions_for_current_stage
+                description_lengths.values()
             )
             # Format input
             # <s> premise </s></s> description </s>

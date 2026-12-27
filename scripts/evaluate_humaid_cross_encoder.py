@@ -198,10 +198,36 @@ def main():
         tokenizer.cache.clear()
     maximum = int(experiment["arguments"]["max_sequence_length"])
     description_cap = int(experiment["arguments"]["max_description_length"])
-    description_tokens = [tokenizer.tokenize(descriptions[label]) for label in labels]
-    truncated = [label for label, pieces in zip(labels, description_tokens) if len(pieces) > description_cap]
-    hypotheses = [tokenizer.convert_tokens_to_ids(pieces[:description_cap]) for pieces in description_tokens]
-    budget = maximum - max(map(len, hypotheses)) - tokenizer.num_special_tokens_to_add(pair=True)
+    description_tokens = [
+        tokenizer.tokenize(descriptions[label])
+        for label in labels
+    ]
+    truncated = [
+        label
+        for label, pieces in zip(labels, description_tokens)
+        if len(pieces) > description_cap
+    ]
+    if truncated:
+        lengths = {
+            label: len(pieces)
+            for label, pieces in zip(labels, description_tokens)
+            if len(pieces) > description_cap
+        }
+        raise ValueError(
+            f"Deskripsi inference melebihi cap checkpoint="
+            f"{description_cap}: {lengths}. "
+            "Deskripsi tidak dipotong. "
+            "Samakan kebijakan panjang training dan inference."
+        )
+    hypotheses = [
+        tokenizer.convert_tokens_to_ids(pieces)
+        for pieces in description_tokens
+    ]
+    budget = (
+        maximum
+        - max(map(len, hypotheses))
+        - tokenizer.num_special_tokens_to_add(pair=True)
+    )
     overlap = budget // 2 if args.overlap == -1 else args.overlap
     list(token_windows(1, budget, overlap))  # Validate window settings before loading weights.
     if tokenizer.pad_token_id is None:
